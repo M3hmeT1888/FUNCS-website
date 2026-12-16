@@ -60,7 +60,9 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
   }, [resetBall]);
 
   /** Topun başlangıç noktasını ve hedefi değiştirir (sandbox sürükleme, sonsuz mod). */
+  const ghostRef = useRef([]); // Son başarısız denemenin yolu: sonraki denemede soluk gösterilir
   const placeBall = useCallback((pos) => {
+    ghostRef.current = []; // Konum değişti: eski yol anlamsız
     checkpointRef.current = { x: pos.x, y: pos.y };
     ballRef.current = { x: pos.x, y: pos.y, vx: 0, vy: 0 };
   }, []);
@@ -116,6 +118,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     const clock = createClock();
     const trail = createTrail();
     let particles = [];
+    const path = createTrail(1500); // Bu denemenin tüm yolu (hayalet iz için)
     let swallowed = false; // Kazanınca top portala "girer": parçacıklar biter ya da yeniden başlanana kadar gizli.
     let time = 0;
     let last = performance.now();
@@ -149,6 +152,8 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
           if (result === 'win') {
             particles = createBurst(targetRef.current);
             playSound('win');
+            ghostRef.current = [];
+            path.clear();
             swallowed = true;
             trail.clear();
             live.current.status = 'idle'; // Aynı karede tekrar kazanmasın.
@@ -158,6 +163,8 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
           }
           if (result === 'dead') {
             playSound('dead');
+            ghostRef.current = path.points.slice();
+            path.clear();
             trail.clear();
             resetBall();
             if (!s.autoRestart) {
@@ -167,10 +174,17 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             }
           }
         }
-        if (live.current.status === 'playing') trail.push(ballRef.current);
+        if (live.current.status === 'playing') {
+          trail.push(ballRef.current);
+          path.push(ballRef.current);
+        }
       } else {
         clock.reset();
-        if (live.current.status !== 'paused') trail.clear();
+        if (live.current.status !== 'paused') {
+          trail.clear();
+          path.clear();
+        }
+        if (s.editor) ghostRef.current = [];
       }
       particles = stepParticles(particles, dt);
       if (particles.length === 0) swallowed = false;
@@ -186,6 +200,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
         time,
         editor: s.editor,
         trail: trail.points,
+        ghost: ghostRef.current,
         particles,
         hideBall: swallowed,
       });

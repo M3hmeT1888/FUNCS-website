@@ -163,6 +163,29 @@ function drawTrail(ctx, vp, points, viewZoom) {
   ctx.restore();
 }
 
+function drawGhost(ctx, vp, points) {
+  if (!points || points.length < 2) return;
+  ctx.save();
+  ctx.setLineDash([4, 6]);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    const x = vp.cx + p.x * vp.unit;
+    const y = vp.cy - p.y * vp.unit;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  // Düştüğü yer: küçük çarpı
+  const end = points[points.length - 1];
+  const ex = vp.cx + end.x * vp.unit;
+  const ey = vp.cy - end.y * vp.unit;
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
+  ctx.beginPath(); ctx.moveTo(ex - 5, ey - 5); ctx.lineTo(ex + 5, ey + 5); ctx.moveTo(ex + 5, ey - 5); ctx.lineTo(ex - 5, ey + 5); ctx.stroke();
+  ctx.restore();
+}
+
 function drawParticles(ctx, vp, particles, viewZoom) {
   if (!particles || particles.length === 0) return;
   const zoom = markerScale(viewZoom);
@@ -188,13 +211,14 @@ function drawBall(ctx, vp, ball, viewZoom) {
 }
 
 /** editor: { selectedIndex } verilirse duvarlar sabit, salınım aralığı ve seçim tutamaçları çizilir. */
-export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, particles, hideBall }) {
+export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall }) {
   ctx.clearRect(0, 0, vp.width, vp.height);
   drawGrid(ctx, vp);
   drawObstacles(ctx, vp, obstacles, time, editor);
   if (editor) drawEditorExtras(ctx, vp, obstacles, editor.selectedIndex, editor.handleSize);
   drawPortal(ctx, vp, target, zoom, time);
   drawFunction(ctx, vp, fn, lineColor);
+  drawGhost(ctx, vp, ghost);
   drawTrail(ctx, vp, trail, zoom);
   if (!hideBall) drawBall(ctx, vp, ball, zoom);
   drawParticles(ctx, vp, particles, zoom);
