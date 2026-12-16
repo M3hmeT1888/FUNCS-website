@@ -2,28 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compileFunction } from '../engine/parser';
 import { getHighScore, submitScore } from '../engine/progress';
 import { useSimulation } from '../game/useSimulation';
+import { generateRound, INFINITE_PHYSICS, wallCountFor, WORLD_BOUNDS } from '../game/infiniteRound';
 import { EquationInput, GameLayout, PlayControls } from '../game/GameLayout';
 
-const LEVEL = {
+const BASE_LEVEL = {
+  ...INFINITE_PHYSICS,
   start: { x: 0, y: 0 },
   target: { x: 0, y: 0 },
-  zoom: 0.5,
-  gravity: 0.0002,
-  friction: 0.999,
-  obstacles: [],
 };
-// Sonsuz modda sınır ekrana değil dünyaya göre: ±25 birim.
-const WORLD_BOUNDS = { minX: -25, maxX: 25, minY: -25, maxY: 25 };
-
-function randomPositions() {
-  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-  const tx = rand(-15, 15);
-  const ty = rand(-15, 5);
-  let bx = rand(-18, 18);
-  const by = rand(ty + 4, 18);
-  if (Math.abs(bx - tx) < 4) bx = bx > 0 ? bx - 6 : bx + 6;
-  return { start: { x: bx, y: by }, target: { x: tx, y: ty } };
-}
 
 export default function InfiniteMode() {
   const [funcText, setFuncText] = useState('');
@@ -35,11 +21,19 @@ export default function InfiniteMode() {
   const { fn, error } = useMemo(() => compileFunction(funcText), [funcText]);
   const timeoutRef = useRef(null);
   // Bu turun konumları: kamera bunları ekrana sığdırır (telefonda da görünsün).
-  const [round, setRound] = useState({ start: LEVEL.start, target: LEVEL.target });
-  const fitPoints = useMemo(() => [round.start, round.target], [round]);
+  const [round, setRound] = useState({ start: BASE_LEVEL.start, target: BASE_LEVEL.target, obstacles: [] });
+  const level = useMemo(() => ({ ...BASE_LEVEL, obstacles: round.obstacles }), [round]);
+  const fitPoints = useMemo(() => {
+    const points = [round.start, round.target];
+    // Duvarların görünen (sonlu) uçları da ekrana sığsın.
+    for (const o of round.obstacles) {
+      for (const y of [o.y1, o.y2]) if (Number.isFinite(y)) points.push({ x: o.x1, y }, { x: o.x2, y });
+    }
+    return points;
+  }, [round]);
 
   const sim = useSimulation({
-    level: LEVEL,
+    level,
     fn,
     lineColor: '#a855f7',
     autoRestart,
@@ -62,11 +56,11 @@ export default function InfiniteMode() {
   const { placeBall, placeTarget, reset } = sim;
 
   const newRound = useCallback(() => {
-    const { start, target } = randomPositions();
+    const { start, target, obstacles } = generateRound(scoreRef.current);
     reset();
     placeBall(start);
     placeTarget(target);
-    setRound({ start, target });
+    setRound({ start, target, obstacles });
     setFuncText('');
   }, [placeBall, placeTarget, reset]);
 
@@ -84,6 +78,9 @@ export default function InfiniteMode() {
           <span className="text-[10px] text-blue-400 font-bold uppercase tracking-widest mb-1">GÜNCEL SKOR</span>
           <span className="text-5xl font-black text-white">{score}</span>
           <span className="mt-2 text-[10px] text-slate-500 font-bold uppercase tracking-widest">REKOR {best}</span>
+          <span className="mt-1 text-[10px] text-rose-400/80 font-bold uppercase tracking-widest" data-testid="difficulty">
+            {wallCountFor(score) > 0 ? `${wallCountFor(score)} DUVAR` : `${3 - score} TUR SONRA DUVAR`}
+          </span>
         </div>
         <EquationInput value={funcText} onChange={setFuncText} placeholder="Denklemi girin..." error={error} />
       </div>
