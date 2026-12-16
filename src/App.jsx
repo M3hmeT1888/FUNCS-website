@@ -1,24 +1,37 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import Home from './pages/home';
-import Levels from './pages/levels';
-import Sandbox from './pages/sandbox';
-import InfiniteMode from './pages/infinitemode';
-import LevelPage from './pages/LevelPage';
 import { LEVELS } from './game/levels';
+
+// Oyun sayfaları ve denklem okuyucu (mathjs) ilk açılışta yüklenmesin: ana sayfa hızlı açılır.
+const Levels = lazy(() => import('./pages/levels'));
+const Sandbox = lazy(() => import('./pages/sandbox'));
+const InfiniteMode = lazy(() => import('./pages/infinitemode'));
+const LevelPage = lazy(() => import('./pages/LevelPage'));
+
+function Loading() {
+  return (
+    <div className="min-h-[100dvh] bg-[#020617] flex items-center justify-center font-mono text-xs text-slate-500 tracking-[0.3em] uppercase">
+      Yükleniyor...
+    </div>
+  );
+}
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/levels" element={<Levels />} />
-      <Route path="/sandbox" element={<Sandbox />} />
-      <Route path="/infinitemode" element={<InfiniteMode />} />
-      {LEVELS.map((level) => (
-        // key: bölümler arası geçişte sayfa sıfırdan kurulsun (denklem, top, kazanma durumu).
-        <Route key={level.id} path={`/lvl${level.id}`} element={<LevelPage key={level.id} level={level} />} />
-      ))}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/levels" element={<Levels />} />
+        <Route path="/sandbox" element={<Sandbox />} />
+        <Route path="/infinitemode" element={<InfiniteMode />} />
+        {LEVELS.map((level) => (
+          // key: bölümler arası geçişte sayfa sıfırdan kurulsun (denklem, top, kazanma durumu).
+          <Route key={level.id} path={`/lvl${level.id}`} element={<LevelPage key={level.id} level={level} />} />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
