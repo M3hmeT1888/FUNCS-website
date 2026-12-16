@@ -78,7 +78,13 @@ function newId() {
 export function listCustomLevels(storage = defaultStorage()) {
   const raw = read(LIST_KEY, storage);
   if (!Array.isArray(raw)) return [];
-  return raw.map(sanitizeLevel).filter((l) => l && l.id);
+  // Elle bozulmuş kayıtta aynı id tekrar edebilir: ilki (en yenisi) kalır.
+  const seen = new Set();
+  return raw.map(sanitizeLevel).filter((l) => {
+    if (!l || !l.id || seen.has(l.id)) return false;
+    seen.add(l.id);
+    return true;
+  });
 }
 
 /**

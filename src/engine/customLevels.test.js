@@ -119,3 +119,15 @@ describe('review düzeltmeleri', () => {
     expect(hasUnsavedChanges({ ...sample(), id: 'yok' }, [])).toBe(true);
   });
 });
+
+describe('bozuk liste', () => {
+  it('aynı id iki kez kayıtlıysa sadece ilki (en yenisi) listelenir', () => {
+    const storage = memoryStorage();
+    const a = { ...sample(), id: 'x', name: 'Yeni' };
+    const b = { ...sample(), id: 'x', name: 'Eski' };
+    storage.setItem('customLevels', JSON.stringify([a, b]));
+    const list = listCustomLevels(storage);
+    expect(list).toHaveLength(1);
+    expect(list[0].name).toBe('Yeni');
+  });
+});
