@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { getCompletedLevels, getUnlockedLevel } from '../engine/progress';
+import { getBestTimes, getCompletedLevels, getUnlockedLevel } from '../engine/progress';
 import { LEVELS } from '../game/levels';
 
 export default function Levels() {
   const navigate = useNavigate();
   const unlocked = getUnlockedLevel();
   const completed = getCompletedLevels();
+  const times = getBestTimes();
 
   return (
     <div className="min-h-[100dvh] bg-[#020617] p-4 md:p-8 font-mono text-slate-300">
@@ -43,6 +44,9 @@ export default function Levels() {
                 <span className="text-[10px] font-bold text-center tracking-widest uppercase opacity-80 group-hover:text-slate-900 mt-2">
                   {level.name}
                 </span>
+              )}
+              {!isLocked && times[level.id] != null && (
+                <span className="mt-1 text-[10px] font-bold text-amber-400/80 group-hover:text-slate-900 tracking-widest">⏱ {times[level.id].toFixed(2)} sn</span>
               )}
             </button>
           );

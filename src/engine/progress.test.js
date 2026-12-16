@@ -76,3 +76,27 @@ describe('tamamlanan bölümler ve rekor', () => {
     expect(() => submitScore(3, broken)).not.toThrow();
   });
 });
+
+import { getBestTimes, submitTime } from './progress';
+
+describe('en iyi süreler', () => {
+  let storage;
+  beforeEach(() => { storage = memoryStorage(); });
+
+  it('ilk süre rekordur, daha yavaşı rekoru değiştirmez', () => {
+    expect(submitTime(2, 3.5, storage)).toEqual({ best: 3.5, isNew: true });
+    expect(submitTime(2, 4, storage)).toEqual({ best: 3.5, isNew: false });
+    expect(submitTime(2, 2.25, storage)).toEqual({ best: 2.25, isNew: true });
+    expect(getBestTimes(storage)).toEqual({ 2: 2.25 });
+  });
+
+  it('bozuk veri ve geçersiz süreler yok sayılır', () => {
+    storage.setItem('bestTimes', '{"1": -3, "2": "x", "3": 4.5, "a": 2}');
+    expect(getBestTimes(storage)).toEqual({ 3: 4.5 });
+    storage.setItem('bestTimes', '[1,2]');
+    expect(getBestTimes(storage)).toEqual({});
+    const broken = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
+    expect(getBestTimes(broken)).toEqual({});
+    expect(() => submitTime(1, 2, broken)).not.toThrow();
+  });
+});

@@ -1,6 +1,6 @@
 // Tüm oyun modlarının ortak beyni: oyun döngüsü, fizik adımları, çizim, başlat/duraklat.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createClock, stepBall } from '../engine/physics';
+import { createClock, PHYSICS_STEP, stepBall } from '../engine/physics';
 import { drawScene, getViewport, screenBounds } from './render';
 import { createBurst, createTrail, stepParticles } from './effects';
 import { playSound } from './sound';
@@ -38,8 +38,10 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
   const live = useRef({});
   live.current = { level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard, fitPoints, fitCenter, status };
 
+  const elapsedRef = useRef(0); // Bu denemede oynanan süre (duraklatma hariç), saniye
   const resetBall = useCallback(() => {
     ballRef.current = { ...checkpointRef.current, vx: 0, vy: 0 };
+    elapsedRef.current = 0;
   }, []);
 
   const reset = useCallback(() => {
@@ -138,6 +140,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
         const steps = clock.advance(dt);
         const bounds = s.fixedBounds ?? screenBounds(vp);
         for (let i = 0; i < steps; i++) {
+          elapsedRef.current += PHYSICS_STEP;
           const result = stepBall(ballRef.current, s.fn, s.level, {
             target: targetRef.current,
             bounds,
@@ -150,7 +153,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             trail.clear();
             live.current.status = 'idle'; // Aynı karede tekrar kazanmasın.
             setStatus('idle');
-            s.onWin?.();
+            s.onWin?.(Math.round(elapsedRef.current * 100) / 100);
             break;
           }
           if (result === 'dead') {

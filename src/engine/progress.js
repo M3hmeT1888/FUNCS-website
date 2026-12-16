@@ -74,3 +74,34 @@ export function submitScore(score, storage = defaultStorage()) {
   }
   return { best: score, isNew: true };
 }
+
+const TIMES_KEY = 'bestTimes';
+
+/** Bölüm id → en iyi süre (saniye). */
+export function getBestTimes(storage = defaultStorage()) {
+  try {
+    const raw = JSON.parse(storage?.getItem(TIMES_KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const id = Number(k);
+      if (Number.isInteger(id) && id >= 1 && typeof v === 'number' && Number.isFinite(v) && v > 0) out[id] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function submitTime(level, seconds, storage = defaultStorage()) {
+  const times = getBestTimes(storage);
+  const prev = times[level];
+  if (prev != null && seconds >= prev) return { best: prev, isNew: false };
+  times[level] = seconds;
+  try {
+    storage?.setItem(TIMES_KEY, JSON.stringify(times));
+  } catch {
+    // Kaydedilemedi.
+  }
+  return { best: seconds, isNew: true };
+}
