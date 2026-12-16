@@ -1,6 +1,7 @@
 // Tüm oyun ekranlarının ortak iskeleti: yan panel + canvas alanı.
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isMuted, setMuted } from './sound';
 
 function useResizableSidebar(initial = 320, min = 250, max = 800) {
   const [width, setWidth] = useState(initial);
@@ -29,6 +30,25 @@ function useResizableSidebar(initial = 320, min = 250, max = 800) {
     document.body.style.cursor = 'ew-resize';
   };
   return { width, startResize };
+}
+
+function MuteButton() {
+  const [muted, setMutedState] = useState(() => isMuted());
+  const toggle = () => {
+    setMuted(!muted);
+    setMutedState(!muted);
+  };
+  return (
+    <button
+      onClick={toggle}
+      aria-label={muted ? 'Sesi aç' : 'Sesi kapat'}
+      aria-pressed={muted}
+      title={muted ? 'Sesi aç' : 'Sesi kapat'}
+      className="w-9 md:w-11 bg-[#0f172a] border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-all shadow-lg text-base md:text-lg"
+    >
+      <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+    </button>
+  );
 }
 
 export function GameLayout({ subtitle, sidebar, footer, sim, canvasProps, overlay, equationLabel, equationColor = 'text-purple-400' }) {
@@ -61,12 +81,15 @@ export function GameLayout({ subtitle, sidebar, footer, sim, canvasProps, overla
       <main className="order-1 md:order-2 flex-1 min-h-0 relative bg-[#020617] overflow-hidden" ref={sim.containerRef}>
         <canvas ref={sim.canvasRef} className="absolute inset-0 w-full h-full cursor-crosshair" {...canvasProps} />
 
-        <button
-          onClick={() => navigate('/')}
-          className="absolute top-3 right-3 md:top-6 md:right-6 px-4 py-1.5 md:px-6 md:py-2 text-sm md:text-base bg-[#0f172a] border border-blue-500 text-blue-400 rounded-lg hover:bg-blue-600 hover:text-white transition-all shadow-lg font-bold tracking-widest z-10"
-        >
-          MENÜ
-        </button>
+        <div className="absolute top-3 right-3 md:top-6 md:right-6 flex gap-2 z-10">
+          <MuteButton />
+          <button
+            onClick={() => navigate('/')}
+            className="px-4 py-1.5 md:px-6 md:py-2 text-sm md:text-base bg-[#0f172a] border border-blue-500 text-blue-400 rounded-lg hover:bg-blue-600 hover:text-white transition-all shadow-lg font-bold tracking-widest"
+          >
+            MENÜ
+          </button>
+        </div>
 
         {overlay}
 

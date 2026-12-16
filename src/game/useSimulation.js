@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createClock, stepBall } from '../engine/physics';
 import { drawScene, getViewport, screenBounds } from './render';
 import { createBurst, createTrail, stepParticles } from './effects';
+import { playSound } from './sound';
 import { defaultFitPoints, fitView, fitZoom } from './view';
 
 /**
@@ -52,6 +53,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     if (current === 'paused') return setStatus('playing');
     resetBall();
     live.current.onStart?.();
+    playSound('start');
     setStatus('playing');
   }, [resetBall]);
 
@@ -143,6 +145,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
           });
           if (result === 'win') {
             particles = createBurst(targetRef.current);
+            playSound('win');
             swallowed = true;
             trail.clear();
             live.current.status = 'idle'; // Aynı karede tekrar kazanmasın.
@@ -151,6 +154,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             break;
           }
           if (result === 'dead') {
+            playSound('dead');
             trail.clear();
             resetBall();
             if (!s.autoRestart) {
