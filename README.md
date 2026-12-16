@@ -25,8 +25,12 @@
 * **Oyunlaştırma:**
     * Özel tasarlanmış **8 bölümlük Level Sistemi** (doğru, parabol, mutlak değer, sinüs dalgası, hareketli kapı).
       Her bölümün çözülebilirliği otomatik testlerle doğrulanır; tamamlanan bölümler ✓ ile işaretlenir.
-    * **Sonsuz Mod** rekoru tarayıcıda saklanır.
-    * Top izi, portal nabzı ve kazanınca parçacık patlaması efektleri.
+    * **Sonsuz Mod:** rekor tarayıcıda saklanır; skor 3'ten sonra duvarlar çıkar (her tur simülasyonla çözülebilir doğrulanır).
+    * Her bölüm için süre ve en iyi süre kaydı, kazanınca **TEKRAR** ile rekor denemesi.
+    * Top izi, son başarısız denemenin **hayalet izi**, portal nabzı ve kazanınca parçacık patlaması.
+    * Ses efektleri (Web Audio, dosya indirmez) ve kalıcı sessize alma.
+    * Denklem kutusunda hızlı tuşlar (x, x², ^, parantez, sin, cos, abs, √, π) — telefonda yazmayı kolaylaştırır.
+    * Ana ekrana eklenebilir (web app manifest).
     * **Sandbox Modu = Bölüm Tasarlayıcı:** Topu ve portalı yerleştir, sabit veya yukarı-aşağı hareket eden duvarlar ekle,
       bölümünü isimle kaydet ve "Dene" sekmesinde oyna. Tasarımlar tarayıcında saklanır (paylaşım yok).
     * Otomatik tekrar (Auto-Restart) seçeneği.
