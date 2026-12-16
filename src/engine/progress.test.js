@@ -36,3 +36,43 @@ describe('progress', () => {
     expect(() => unlockLevel(2, broken)).not.toThrow();
   });
 });
+
+import { getCompletedLevels, markCompleted, getHighScore, submitScore } from './progress';
+
+describe('tamamlanan bölümler ve rekor', () => {
+  let storage;
+  beforeEach(() => { storage = memoryStorage(); });
+
+  it('başta hiçbir bölüm tamamlanmamıştır', () => {
+    expect(getCompletedLevels(storage)).toEqual([]);
+  });
+
+  it('tamamlanan bölümler tekrarsız ve sıralı tutulur', () => {
+    markCompleted(3, storage);
+    markCompleted(1, storage);
+    markCompleted(3, storage);
+    expect(getCompletedLevels(storage)).toEqual([1, 3]);
+  });
+
+  it('bozuk tamamlanan verisi boş liste döner', () => {
+    storage.setItem('completedLevels', '{bozuk');
+    expect(getCompletedLevels(storage)).toEqual([]);
+    storage.setItem('completedLevels', '[1,"x",-2,2.5,4]');
+    expect(getCompletedLevels(storage)).toEqual([1, 4]);
+  });
+
+  it('rekor sadece yükselir ve yeni rekor bilgisi döner', () => {
+    expect(getHighScore(storage)).toBe(0);
+    expect(submitScore(4, storage)).toEqual({ best: 4, isNew: true });
+    expect(submitScore(2, storage)).toEqual({ best: 4, isNew: false });
+    expect(getHighScore(storage)).toBe(4);
+  });
+
+  it('erişilemeyen storage çökertmez', () => {
+    const broken = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
+    expect(getCompletedLevels(broken)).toEqual([]);
+    expect(getHighScore(broken)).toBe(0);
+    expect(() => markCompleted(1, broken)).not.toThrow();
+    expect(() => submitScore(3, broken)).not.toThrow();
+  });
+});

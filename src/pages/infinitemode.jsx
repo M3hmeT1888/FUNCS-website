@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compileFunction } from '../engine/parser';
+import { getHighScore, submitScore } from '../engine/progress';
 import { useSimulation } from '../game/useSimulation';
 import { EquationInput, GameLayout, PlayControls } from '../game/GameLayout';
 
@@ -27,6 +28,8 @@ function randomPositions() {
 export default function InfiniteMode() {
   const [funcText, setFuncText] = useState('');
   const [score, setScore] = useState(0);
+  const scoreRef = useRef(0);
+  const [best, setBest] = useState(() => getHighScore());
   const [autoRestart, setAutoRestart] = useState(false);
   const [winMsg, setWinMsg] = useState('');
   const { fn, error } = useMemo(() => compileFunction(funcText), [funcText]);
@@ -45,8 +48,11 @@ export default function InfiniteMode() {
     fitCenter: true,
     onStart: () => setWinMsg(''),
     onWin: () => {
-      setScore((s) => s + 1);
-      setWinMsg('PORTALA GİRDİ!');
+      scoreRef.current += 1;
+      setScore(scoreRef.current);
+      const result = submitScore(scoreRef.current);
+      setBest(result.best);
+      setWinMsg(result.isNew && result.best > 1 ? 'YENİ REKOR!' : 'PORTALA GİRDİ!');
       timeoutRef.current = setTimeout(() => {
         setWinMsg('');
         newRound();
@@ -77,6 +83,7 @@ export default function InfiniteMode() {
         <div className="hidden md:flex flex-col items-center p-4 bg-[#020617] border border-blue-500/30 rounded-xl shadow-[0_0_15px_rgba(59,130,246,0.1)]">
           <span className="text-[10px] text-blue-400 font-bold uppercase tracking-widest mb-1">GÜNCEL SKOR</span>
           <span className="text-5xl font-black text-white">{score}</span>
+          <span className="mt-2 text-[10px] text-slate-500 font-bold uppercase tracking-widest">REKOR {best}</span>
         </div>
         <EquationInput value={funcText} onChange={setFuncText} placeholder="Denklemi girin..." error={error} />
       </div>
@@ -102,6 +109,6 @@ export default function InfiniteMode() {
   );
 
   return (
-    <GameLayout subtitle={<>SONSUZ MOD<span className="md:hidden"> · SKOR {score}</span></>} sidebar={sidebar} sim={sim} overlay={overlay} equationLabel={`y = ${funcText || '0'}`} />
+    <GameLayout subtitle={<>SONSUZ MOD<span className="md:hidden"> · SKOR {score} · REKOR {best}</span></>} sidebar={sidebar} sim={sim} overlay={overlay} equationLabel={`y = ${funcText || '0'}`} />
   );
 }

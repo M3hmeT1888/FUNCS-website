@@ -1,12 +1,18 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { compileFunction } from '../engine/parser';
-import { unlockLevel } from '../engine/progress';
+import { getUnlockedLevel, markCompleted, unlockLevel } from '../engine/progress';
 import { LEVEL_COUNT } from '../game/levels';
 import { useSimulation } from '../game/useSimulation';
 import { EquationInput, GameLayout, PlayControls } from '../game/GameLayout';
 
 export default function LevelPage({ level }) {
+  // Kilitli bölüme adres çubuğundan girilmesin.
+  if (level.id > getUnlockedLevel()) return <Navigate to="/levels" replace />;
+  return <LevelGame level={level} />;
+}
+
+function LevelGame({ level }) {
   const navigate = useNavigate();
   const isFinal = level.id === LEVEL_COUNT;
 
@@ -23,6 +29,7 @@ export default function LevelPage({ level }) {
     onStart: () => setWon(false),
     onWin: () => {
       // Kilit, kazanıldığı anda açılır (eskiden "Sonraki Bölüm" butonuna basmak gerekiyordu).
+      markCompleted(level.id);
       if (!isFinal) unlockLevel(level.id + 1);
       setWon(true);
     },
