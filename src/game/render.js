@@ -115,10 +115,14 @@ function drawObstacles(ctx, vp, obstacles, time, editor) {
 // Çok uzaklaşınca (telefon) top ve portal kaybolmasın: en küçük çizim boyutu.
 const markerScale = (zoom) => Math.max(zoom, 0.5);
 
-function drawPortal(ctx, vp, target, viewZoom) {
+function drawPortal(ctx, vp, target, viewZoom, time = 0) {
   const zoom = markerScale(viewZoom);
   const tx = vp.cx + target.x * vp.unit;
   const ty = vp.cy - target.y * vp.unit;
+  // Nabız: dışa doğru genişleyip sönen halka, portalın yerini belli eder.
+  const phase = (time * 0.8) % 1;
+  ctx.beginPath(); ctx.ellipse(tx, ty, (24 + phase * 18) * zoom, (8 + phase * 6) * zoom, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(168, 85, 247, ${0.5 * (1 - phase)})`; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.ellipse(tx, ty, 24 * zoom, 8 * zoom, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#020617'; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#a855f7'; ctx.shadowBlur = 20; ctx.shadowColor = '#a855f7'; ctx.stroke();
@@ -142,21 +146,56 @@ function drawFunction(ctx, vp, fn, color) {
   ctx.stroke();
 }
 
+function drawTrail(ctx, vp, points, viewZoom) {
+  if (!points || points.length < 2) return;
+  const zoom = markerScale(viewZoom);
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let i = 1; i < points.length; i++) {
+    const t = i / points.length;
+    ctx.beginPath();
+    ctx.moveTo(vp.cx + points[i - 1].x * vp.unit, vp.cy - points[i - 1].y * vp.unit);
+    ctx.lineTo(vp.cx + points[i].x * vp.unit, vp.cy - points[i].y * vp.unit);
+    ctx.strokeStyle = `rgba(244, 63, 94, ${0.45 * t})`;
+    ctx.lineWidth = 10 * zoom * t;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawParticles(ctx, vp, particles, viewZoom) {
+  if (!particles || particles.length === 0) return;
+  const zoom = markerScale(viewZoom);
+  ctx.save();
+  for (const p of particles) {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.life > 0.5 ? '#d8b4fe' : '#a855f7';
+    ctx.beginPath();
+    ctx.arc(vp.cx + p.x * vp.unit, vp.cy - p.y * vp.unit, 3.5 * zoom * (0.5 + p.life), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawBall(ctx, vp, ball, viewZoom) {
   const zoom = markerScale(viewZoom);
   ctx.beginPath();
   ctx.arc(vp.cx + ball.x * vp.unit, vp.cy - ball.y * vp.unit, 12 * zoom, 0, Math.PI * 2);
   ctx.fillStyle = '#f43f5e';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#f43f5e';
   ctx.fill();
+  ctx.shadowBlur = 0;
 }
 
 /** editor: { selectedIndex } verilirse duvarlar sabit, salınım aralığı ve seçim tutamaçları çizilir. */
-export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor }) {
+export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, particles, hideBall }) {
   ctx.clearRect(0, 0, vp.width, vp.height);
   drawGrid(ctx, vp);
   drawObstacles(ctx, vp, obstacles, time, editor);
   if (editor) drawEditorExtras(ctx, vp, obstacles, editor.selectedIndex, editor.handleSize);
-  drawPortal(ctx, vp, target, zoom);
+  drawPortal(ctx, vp, target, zoom, time);
   drawFunction(ctx, vp, fn, lineColor);
-  drawBall(ctx, vp, ball, zoom);
+  drawTrail(ctx, vp, trail, zoom);
+  if (!hideBall) drawBall(ctx, vp, ball, zoom);
+  drawParticles(ctx, vp, particles, zoom);
 }

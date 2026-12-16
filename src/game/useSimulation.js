@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createClock, stepBall } from '../engine/physics';
 import { drawScene, getViewport, screenBounds } from './render';
+import { createBurst, createTrail, stepParticles } from './effects';
 import { fitView, fitZoom } from './view';
 
 /** Bölümde görünmesi gereken noktalar: top, portal ve engel köşeleri (hareket aralığı dahil). */
@@ -119,6 +120,9 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     observer.observe(container);
 
     const clock = createClock();
+    const trail = createTrail();
+    let particles = [];
+    let swallowed = false; // Kazanınca top portala "girer": parçacıklar biter ya da yeniden başlanana kadar gizli.
     let time = 0;
     let last = performance.now();
     let frameId;
@@ -138,6 +142,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
       const vp = getViewport(sizeRef.current, view);
 
       if (s.status === 'playing') {
+        swallowed = false;
         const steps = clock.advance(dt);
         const bounds = s.fixedBounds ?? screenBounds(vp);
         for (let i = 0; i < steps; i++) {
@@ -147,12 +152,16 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             time,
           });
           if (result === 'win') {
+            particles = createBurst(targetRef.current);
+            swallowed = true;
+            trail.clear();
             live.current.status = 'idle'; // Aynı karede tekrar kazanmasın.
             setStatus('idle');
             s.onWin?.();
             break;
           }
           if (result === 'dead') {
+            trail.clear();
             resetBall();
             if (!s.autoRestart) {
               live.current.status = 'idle';
@@ -161,9 +170,13 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             }
           }
         }
+        if (live.current.status === 'playing') trail.push(ballRef.current);
       } else {
         clock.reset();
+        if (live.current.status !== 'paused') trail.clear();
       }
+      particles = stepParticles(particles, dt);
+      if (particles.length === 0) swallowed = false;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawScene(ctx, vp, {
@@ -175,6 +188,9 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
         zoom: view.zoom,
         time,
         editor: s.editor,
+        trail: trail.points,
+        particles,
+        hideBall: swallowed,
       });
       frameId = requestAnimationFrame(frame);
     };
