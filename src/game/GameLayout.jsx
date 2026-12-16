@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isMuted, setMuted } from './sound';
+import { backspace, EQUATION_KEYS, insertSnippet } from './equationKeys';
 
 function useResizableSidebar(initial = 320, min = 250, max = 800) {
   const [width, setWidth] = useState(initial);
@@ -102,6 +103,25 @@ export function GameLayout({ subtitle, sidebar, footer, sim, canvasProps, overla
 }
 
 export function EquationInput({ value, onChange, placeholder, error, children }) {
+  const inputRef = useRef(null);
+  // Telefonda tuşa basınca input odağı kaybeder: son imleç konumu burada tutulur.
+  const selection = useRef({ start: value.length, end: value.length });
+  const remember = (e) => {
+    selection.current = { start: e.target.selectionStart ?? value.length, end: e.target.selectionEnd ?? value.length };
+  };
+
+  const apply = ({ value: next, cursor }) => {
+    onChange(next);
+    selection.current = { start: cursor, end: cursor };
+    const input = inputRef.current;
+    // Sadece kutu zaten odaktaysa imleci taşı (telefonda klavyeyi istemeden açmasın).
+    if (input && document.activeElement === input) requestAnimationFrame(() => input.setSelectionRange(cursor, cursor));
+  };
+  const current = () => {
+    const { start, end } = selection.current;
+    return [Math.min(start, value.length), Math.min(end, value.length)];
+  };
+
   return (
     <div className="p-4 bg-[#020617] rounded-lg border border-purple-500/30 relative">
       <span className="absolute -top-2 left-3 bg-[#0f172a] px-2 text-[10px] text-purple-400 font-bold uppercase tracking-widest">Denklem f(x)</span>
@@ -115,7 +135,9 @@ export function EquationInput({ value, onChange, placeholder, error, children })
         <input
           type="text"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          ref={inputRef}
+          onChange={(e) => { onChange(e.target.value); remember(e); }}
+          onSelect={remember}
           placeholder={placeholder}
           aria-label="Denklem"
           aria-invalid={Boolean(error)}
@@ -126,6 +148,31 @@ export function EquationInput({ value, onChange, placeholder, error, children })
           autoComplete="off"
           className="w-full bg-transparent text-purple-400 font-black text-base md:text-sm py-3 md:py-4 outline-none tracking-wider"
         />
+      </div>
+
+      <div className="flex flex-nowrap md:flex-wrap overflow-x-auto gap-1.5 mt-2 pb-1 md:pb-0 [scrollbar-width:none]" role="group" aria-label="Hızlı tuşlar">
+        {EQUATION_KEYS.map((k) => (
+          <button
+            key={k.label}
+            type="button"
+            // Masaüstünde tıklayınca input odağını kaybetmesin.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => apply(insertSnippet(value, ...current(), k.snippet))}
+            aria-label={`Ekle: ${k.snippet}`}
+            className="shrink-0 min-w-[2.25rem] px-2 py-1.5 text-xs font-bold text-purple-300 bg-[#0f172a] border border-slate-700 rounded hover:border-purple-500 hover:text-white active:scale-95 transition-all"
+          >
+            {k.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => apply(backspace(value, ...current()))}
+          aria-label="Sil"
+          className="shrink-0 min-w-[2.25rem] px-2 py-1.5 text-xs font-bold text-rose-300 bg-[#0f172a] border border-slate-700 rounded hover:border-rose-500 hover:text-white active:scale-95 transition-all"
+        >
+          ⌫
+        </button>
       </div>
 
       {error && <p className="text-[10px] text-rose-400 mt-2 leading-relaxed">⚠ {error}</p>}
