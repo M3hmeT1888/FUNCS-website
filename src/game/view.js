@@ -51,3 +51,13 @@ export function pinchZoom(startZoom, startDistance, distance) {
   if (!(startDistance > 0)) return startZoom;
   return clamp(startZoom * (distance / startDistance), MIN_ZOOM, MAX_ZOOM);
 }
+
+/** Bölümde görünmesi gereken noktalar: top, portal ve engel köşeleri (hareket aralığı dahil). */
+export function defaultFitPoints(level) {
+  const points = [level.start, level.target];
+  for (const o of level.obstacles ?? []) {
+    const amp = o.oscillate?.amplitude ?? 0;
+    points.push({ x: o.x1, y: o.y1 - amp }, { x: o.x2, y: o.y2 + amp });
+  }
+  return points;
+}

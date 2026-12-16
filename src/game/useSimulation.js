@@ -3,17 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createClock, stepBall } from '../engine/physics';
 import { drawScene, getViewport, screenBounds } from './render';
 import { createBurst, createTrail, stepParticles } from './effects';
-import { fitView, fitZoom } from './view';
-
-/** Bölümde görünmesi gereken noktalar: top, portal ve engel köşeleri (hareket aralığı dahil). */
-function defaultFitPoints(level) {
-  const points = [level.start, level.target];
-  for (const o of level.obstacles ?? []) {
-    const amp = o.oscillate?.amplitude ?? 0;
-    points.push({ x: o.x1, y: o.y1 - amp }, { x: o.x2, y: o.y2 + amp });
-  }
-  return points;
-}
+import { defaultFitPoints, fitView, fitZoom } from './view';
 
 /**
  * @param {object} options

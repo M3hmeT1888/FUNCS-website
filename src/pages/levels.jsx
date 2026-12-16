@@ -18,7 +18,7 @@ export default function Levels() {
 
       <h2 className="text-3xl md:text-4xl font-black text-center mb-8 md:mb-12 uppercase italic tracking-widest">BÖLÜMLER</h2>
 
-      <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
+      <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
         {LEVELS.map((level) => {
           const isLocked = level.id > unlocked;
           const isDone = completed.includes(level.id);
@@ -36,7 +36,7 @@ export default function Levels() {
               `}
             >
               {isDone && (
-                <span aria-hidden="true" className="absolute top-2 right-3 text-sm font-black text-emerald-300 group-hover:text-slate-900">✓</span>
+                <span aria-hidden="true" className="absolute top-2 right-2 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 group-hover:bg-slate-950 group-hover:text-emerald-400 text-xs font-black flex items-center justify-center">✓</span>
               )}
               <span className="text-4xl font-black mb-2">{isLocked ? '🔒' : level.id}</span>
               {!isLocked && (

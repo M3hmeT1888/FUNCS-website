@@ -23,7 +23,10 @@
     * Yerçekimi, sürtünme ve eğim ivmelenmesi hesaplamaları.
     * Eğimli yüzeylerde (paraboller dahil) gerçekçi kayma ve salınım hareketi.
 * **Oyunlaştırma:**
-    * Özel tasarlanmış **Level Sistemi**.
+    * Özel tasarlanmış **8 bölümlük Level Sistemi** (doğru, parabol, mutlak değer, sinüs dalgası, hareketli kapı).
+      Her bölümün çözülebilirliği otomatik testlerle doğrulanır; tamamlanan bölümler ✓ ile işaretlenir.
+    * **Sonsuz Mod** rekoru tarayıcıda saklanır.
+    * Top izi, portal nabzı ve kazanınca parçacık patlaması efektleri.
     * **Sandbox Modu = Bölüm Tasarlayıcı:** Topu ve portalı yerleştir, sabit veya yukarı-aşağı hareket eden duvarlar ekle,
       bölümünü isimle kaydet ve "Dene" sekmesinde oyna. Tasarımlar tarayıcında saklanır (paylaşım yok).
     * Otomatik tekrar (Auto-Restart) seçeneği.
