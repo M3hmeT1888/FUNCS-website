@@ -117,3 +117,12 @@ describe('eğitim', () => {
     expect(() => markTutorialSeen(broken)).not.toThrow();
   });
 });
+
+describe('yeni bölüm eklenince kilit', () => {
+  it('tamamlanan son bölümün bir sonrakisi açık sayılır (eski final sonrası eklenen bölümler)', () => {
+    const storage = memoryStorage();
+    storage.setItem('unlockedLevel', '8');
+    storage.setItem('completedLevels', '[1,2,3,4,5,6,7,8]');
+    expect(getUnlockedLevel(storage)).toBe(9);
+  });
+});

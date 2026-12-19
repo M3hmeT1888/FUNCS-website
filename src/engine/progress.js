@@ -10,12 +10,17 @@ function defaultStorage() {
 }
 
 export function getUnlockedLevel(storage = defaultStorage()) {
+  let value = 1;
   try {
-    const value = parseInt(storage?.getItem(KEY), 10);
-    return Number.isFinite(value) && value >= 1 ? value : 1;
+    const stored = parseInt(storage?.getItem(KEY), 10);
+    if (Number.isFinite(stored) && stored >= 1) value = stored;
   } catch {
     return 1;
   }
+  // Oyuna sonradan bölüm eklendiyse: eski finali bitiren oyuncu için sonraki bölüm de açıktır.
+  const completed = getCompletedLevels(storage);
+  if (completed.length) value = Math.max(value, completed[completed.length - 1] + 1);
+  return value;
 }
 
 export function unlockLevel(level, storage = defaultStorage()) {
