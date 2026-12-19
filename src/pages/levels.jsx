@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { getBestTimes, getCompletedLevels, getUnlockedLevel } from '../engine/progress';
 import { LEVELS } from '../game/levels';
+import LevelPreview from '../components/LevelPreview';
 
 export default function Levels() {
   const navigate = useNavigate();
@@ -29,24 +30,27 @@ export default function Levels() {
               disabled={isLocked}
               onClick={() => navigate(`/lvl${level.id}`)}
               aria-label={isLocked ? `Bölüm ${level.id} (kilitli)` : `Bölüm ${level.id}: ${level.name}${isDone ? ' (tamamlandı)' : ''}`}
-              className={`h-32 md:h-40 rounded-2xl border-2 flex flex-col items-center justify-center p-4 transition-all duration-300 relative group
+              className={`h-32 md:h-40 rounded-2xl border-2 flex flex-col items-center justify-center p-4 transition-all duration-300 relative overflow-hidden group
                 ${isLocked
                   ? 'border-slate-800/50 text-slate-800 bg-slate-900/20 cursor-not-allowed'
                   : 'border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:scale-105'
                 }
               `}
             >
-              {isDone && (
-                <span aria-hidden="true" className="absolute top-2 right-2 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 group-hover:bg-slate-950 group-hover:text-emerald-400 text-xs font-black flex items-center justify-center">✓</span>
-              )}
-              <span className="text-4xl font-black mb-2">{isLocked ? '🔒' : level.id}</span>
               {!isLocked && (
-                <span className="text-[10px] font-bold text-center tracking-widest uppercase opacity-80 group-hover:text-slate-900 mt-2">
+                <LevelPreview level={level} className="absolute inset-0 w-full h-full opacity-40 group-hover:opacity-15 transition-opacity pointer-events-none" />
+              )}
+              {isDone && (
+                <span aria-hidden="true" className="absolute z-10 top-2 right-2 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 group-hover:bg-slate-950 group-hover:text-emerald-400 text-xs font-black flex items-center justify-center">✓</span>
+              )}
+              <span className="relative text-4xl font-black mb-2 drop-shadow-[0_2px_6px_rgba(2,6,23,0.9)]">{isLocked ? '🔒' : level.id}</span>
+              {!isLocked && (
+                <span className="relative text-[10px] font-bold text-center tracking-widest uppercase opacity-90 group-hover:text-slate-900 mt-2 drop-shadow-[0_1px_4px_rgba(2,6,23,0.9)]">
                   {level.name}
                 </span>
               )}
               {!isLocked && times[level.id] != null && (
-                <span className="mt-1 text-[10px] font-bold text-amber-400/80 group-hover:text-slate-900 tracking-widest">⏱ {times[level.id].toFixed(2)} sn</span>
+                <span className="relative mt-1 text-[10px] font-bold text-amber-400/80 group-hover:text-slate-900 tracking-widest">⏱ {times[level.id].toFixed(2)} sn</span>
               )}
             </button>
           );

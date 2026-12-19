@@ -29,7 +29,7 @@ export function screenBounds(vp, marginPx = 100) {
   };
 }
 
-function drawGrid(ctx, vp) {
+function drawGrid(ctx, vp, labels = true) {
   const { unit, cx, cy, width, height } = vp;
   ctx.strokeStyle = 'rgba(59, 130, 246, 0.05)';
   ctx.lineWidth = 1;
@@ -41,19 +41,21 @@ function drawGrid(ctx, vp) {
 
   for (let x = startX; x <= endX; x++) {
     ctx.beginPath(); ctx.moveTo(cx + x * unit, 0); ctx.lineTo(cx + x * unit, height); ctx.stroke();
-    if (x !== 0) { ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fillText(x, cx + x * unit + 4, cy + 12); }
+    if (labels && x !== 0) { ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fillText(x, cx + x * unit + 4, cy + 12); }
   }
   for (let y = startY; y <= endY; y++) {
     ctx.beginPath(); ctx.moveTo(0, cy - y * unit); ctx.lineTo(width, cy - y * unit); ctx.stroke();
-    if (y !== 0) { ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fillText(y, cx + 6, cy - y * unit - 4); }
+    if (labels && y !== 0) { ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fillText(y, cx + 6, cy - y * unit - 4); }
   }
 
   ctx.lineWidth = 2;
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
   ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(width, cy); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, height); ctx.stroke();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-  ctx.fillText('0', cx + 4, cy + 12);
+  if (labels) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.fillText('0', cx + 4, cy + 12);
+  }
 }
 
 // Dünya dikdörtgenini ekrana çevirir; sonsuz kenarları ekranın biraz dışına kırpar.
@@ -230,9 +232,9 @@ function drawBall(ctx, vp, ball, viewZoom) {
 }
 
 /** editor: { selectedIndex } verilirse duvarlar sabit, salınım aralığı ve seçim tutamaçları çizilir. */
-export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn }) {
+export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn, labels = true }) {
   ctx.clearRect(0, 0, vp.width, vp.height);
-  drawGrid(ctx, vp);
+  drawGrid(ctx, vp, labels);
   drawObstacles(ctx, vp, obstacles, time, editor);
   if (editor) drawEditorExtras(ctx, vp, obstacles, editor.selectedIndex, editor.handleSize);
   drawPortal(ctx, vp, target, zoom, time);
