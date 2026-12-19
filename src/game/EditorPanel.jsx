@@ -1,5 +1,6 @@
 // Sandbox "Tasarla" sekmesinin yan panel içeriği.
 import { MAX_OBSTACLES } from './editorGeometry';
+import { TEMPLATES } from './templates';
 
 const sectionTitle = 'text-[10px] text-blue-400 font-bold uppercase tracking-widest';
 const ghostButton =
@@ -24,7 +25,7 @@ function RangeRow({ label, value, min, max, step, onChange }) {
 
 export function EditorPanel({
   design, selected, savedLevels, status,
-  onAddWall, onDelete, onToggleMoving, onOscChange, onNameChange, onSave, onNew, onOpen, onRemove,
+  onAddWall, onDelete, onToggleMoving, onOscChange, onNameChange, onSave, onNew, onOpen, onRemove, onTemplate,
 }) {
   const wallCount = design.obstacles.length;
   const full = wallCount >= MAX_OBSTACLES;
@@ -103,6 +104,23 @@ export function EditorPanel({
             {status.text}
           </p>
         )}
+      </div>
+
+      {/* Şablonlar */}
+      <div className="space-y-2">
+        <span className={sectionTitle}>Şablonlar</span>
+        <div className="flex flex-wrap gap-2">
+          {TEMPLATES.map((t) => (
+            <button
+              key={t.name}
+              onClick={() => onTemplate(t)}
+              aria-label={`Şablon: ${t.name}`}
+              className="px-3 py-1.5 text-[11px] font-bold text-slate-300 border border-slate-700 rounded hover:border-blue-500 hover:text-white transition-colors"
+            >
+              {t.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Bölümlerim */}

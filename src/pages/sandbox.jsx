@@ -167,6 +167,13 @@ export default function Sandbox() {
     if (!isDesign) switchTab('design');
   };
 
+  // Şablon yeni, kaydedilmemiş bir tasarım olarak açılır (şablonun kendisi değişmez).
+  const openTemplate = (t) => {
+    if (!confirmDiscard()) return;
+    setDesign(structuredClone({ name: t.name, ...t.level }));
+    setSelectedIndex(null);
+  };
+
   const removeDesign = (lvl) => {
     if (!window.confirm(`"${lvl.name}" silinsin mi?`)) return;
     deleteCustomLevel(lvl.id);
@@ -360,6 +367,7 @@ export default function Sandbox() {
           onNew={newDesign}
           onOpen={openDesign}
           onRemove={removeDesign}
+          onTemplate={openTemplate}
         />
       ) : (
         playPanel
