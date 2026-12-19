@@ -32,7 +32,9 @@ function quadratic(start, target, a, drop) {
   const y2 = target.y - BALL_RADIUS;
   const b = (y2 - y1) / (target.x - start.x) - a * (target.x + start.x);
   const c = y1 - a * start.x * start.x - b * start.x;
-  return (x) => a * x * x + b * x + c;
+  const fn = (x) => a * x * x + b * x + c;
+  fn.coeffs = { a, b, c }; // Test ve hata ayıklama için
+  return fn;
 }
 
 function findSolution(level, start, target) {

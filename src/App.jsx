@@ -9,6 +9,7 @@ const Levels = lazy(() => import('./pages/levels'));
 const Sandbox = lazy(() => import('./pages/sandbox'));
 const InfiniteMode = lazy(() => import('./pages/infinitemode'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
+const DailyPage = lazy(() => import('./pages/DailyPage'));
 
 function Loading() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/levels" element={<Levels />} />
         <Route path="/sandbox" element={<Sandbox />} />
         <Route path="/infinitemode" element={<InfiniteMode />} />
+        <Route path="/daily" element={<DailyPage />} />
         {LEVELS.map((level) => (
           // key: bölümler arası geçişte sayfa sıfırdan kurulsun (denklem, top, kazanma durumu).
           <Route key={level.id} path={`/lvl${level.id}`} element={<LevelPage key={level.id} level={level} />} />

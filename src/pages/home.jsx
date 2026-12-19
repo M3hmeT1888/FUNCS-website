@@ -2,9 +2,11 @@ import { useNavigate } from 'react-router-dom';
 import HeroBackground from '../components/HeroBackground';
 import { getCompletedLevels, getHighScore, getUnlockedLevel } from '../engine/progress';
 import { LEVEL_COUNT } from '../game/levels';
+import { currentStreak, dateKey } from '../engine/daily';
 
 const MODES = [
   { path: '/levels', title: 'Bölümler', desc: 'Engelleri aş, portala ulaş.', color: 'emerald' },
+  { path: '/daily', title: 'Günlük', desc: 'Herkese aynı bulmaca, serini büyüt.', color: 'amber' },
   { path: '/infinitemode', title: 'Sonsuz Mod', desc: 'Rastgele konumlar, rekorunu kır.', color: 'purple' },
   { path: '/sandbox', title: 'Tasarla', desc: 'Kendi bölümünü kur ve dene.', color: 'blue' },
 ];
@@ -13,6 +15,7 @@ const MODES = [
 const COLOR = {
   emerald: 'border-emerald-600/70 text-emerald-400 hover:bg-emerald-600 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
   purple: 'border-purple-600/70 text-purple-400 hover:bg-purple-600 shadow-[0_0_20px_rgba(147,51,234,0.15)]',
+  amber: 'border-amber-500/70 text-amber-400 hover:bg-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.15)]',
   blue: 'border-blue-600/70 text-blue-400 hover:bg-blue-600 shadow-[0_0_20px_rgba(37,99,235,0.15)]',
 };
 
@@ -26,6 +29,7 @@ export default function Home() {
   const navigate = useNavigate();
   const completed = getCompletedLevels().filter((id) => id <= LEVEL_COUNT).length;
   const best = getHighScore();
+  const streak = currentStreak(dateKey());
   // Kaldığı yerden devam: açık olan en son bölüm (oyun bittiyse 1. bölüm).
   const next = Math.min(getUnlockedLevel(), LEVEL_COUNT);
   const allDone = completed === LEVEL_COUNT;
@@ -50,7 +54,7 @@ export default function Home() {
           {allDone ? 'Tekrar Oyna' : next > 1 ? `Devam Et · ${next}` : 'Oyna'}
         </button>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-5 w-full">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 w-full">
           {MODES.map((m) => (
             <button
               key={m.path}
@@ -78,6 +82,7 @@ export default function Home() {
         <div className="flex gap-6 text-[11px] text-slate-500 uppercase tracking-widest" data-testid="home-stats">
           <span>Bölüm <span className="text-emerald-400 font-bold">{completed}/{LEVEL_COUNT}</span></span>
           <span>Rekor <span className="text-purple-400 font-bold">{best}</span></span>
+          <span>Seri <span className="text-amber-400 font-bold">{streak}</span></span>
         </div>
       </main>
     </div>
