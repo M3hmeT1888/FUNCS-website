@@ -28,11 +28,13 @@ function LevelGame({ level }) {
     if (!tutorial) return undefined;
     const onKey = (e) => {
       if (e.key !== 'Enter' || e.target instanceof HTMLButtonElement) return;
+      // Capture aşamasında durdur: aynı Enter oyunu da başlatmasın.
+      e.stopPropagation();
       markTutorialSeen();
       setTutorial(false);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [tutorial]);
   const [won, setWon] = useState(null); // { time, best, isNew } kazanınca
   const { fn, error } = useMemo(() => compileFunction(funcText), [funcText]);
