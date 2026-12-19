@@ -117,14 +117,16 @@ function drawObstacles(ctx, vp, obstacles, time, editor) {
 // Çok uzaklaşınca (telefon) top ve portal kaybolmasın: en küçük çizim boyutu.
 const markerScale = (zoom) => Math.max(zoom, 0.5);
 
-function drawPortal(ctx, vp, target, viewZoom, time = 0) {
+function drawPortal(ctx, vp, target, viewZoom, time = 0, pulse = true) {
   const zoom = markerScale(viewZoom);
   const tx = vp.cx + target.x * vp.unit;
   const ty = vp.cy - target.y * vp.unit;
   // Nabız: dışa doğru genişleyip sönen halka, portalın yerini belli eder.
   const phase = (time * 0.8) % 1;
-  ctx.beginPath(); ctx.ellipse(tx, ty, (24 + phase * 18) * zoom, (8 + phase * 6) * zoom, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = `rgba(168, 85, 247, ${0.5 * (1 - phase)})`; ctx.lineWidth = 2; ctx.stroke();
+  if (pulse) {
+    ctx.beginPath(); ctx.ellipse(tx, ty, (24 + phase * 18) * zoom, (8 + phase * 6) * zoom, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(168, 85, 247, ${0.5 * (1 - phase)})`; ctx.lineWidth = 2; ctx.stroke();
+  }
   ctx.beginPath(); ctx.ellipse(tx, ty, 24 * zoom, 8 * zoom, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#020617'; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#a855f7'; ctx.shadowBlur = 20; ctx.shadowColor = '#a855f7'; ctx.stroke();
@@ -232,12 +234,12 @@ function drawBall(ctx, vp, ball, viewZoom) {
 }
 
 /** editor: { selectedIndex } verilirse duvarlar sabit, salınım aralığı ve seçim tutamaçları çizilir. */
-export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn, labels = true }) {
+export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn, labels = true, pulse = true }) {
   ctx.clearRect(0, 0, vp.width, vp.height);
   drawGrid(ctx, vp, labels);
   drawObstacles(ctx, vp, obstacles, time, editor);
   if (editor) drawEditorExtras(ctx, vp, obstacles, editor.selectedIndex, editor.handleSize);
-  drawPortal(ctx, vp, target, zoom, time);
+  drawPortal(ctx, vp, target, zoom, time, pulse);
   if (hintFn) drawHint(ctx, vp, hintFn);
   drawFunction(ctx, vp, fn, lineColor);
   drawGhost(ctx, vp, ghost);

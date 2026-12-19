@@ -119,6 +119,8 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     const clock = createClock();
     const trail = createTrail();
     let particles = [];
+    // İşletim sisteminde "hareketi azalt" açıksa süs animasyonları (parçacık, portal nabzı) kapalı.
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const path = createTrail(1500); // Bu denemenin tüm yolu (hayalet iz için)
     let swallowed = false; // Kazanınca top portala "girer": parçacıklar biter ya da yeniden başlanana kadar gizli.
     let time = 0;
@@ -151,7 +153,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             time,
           });
           if (result === 'win') {
-            particles = createBurst(targetRef.current);
+            particles = reduceMotion ? [] : createBurst(targetRef.current);
             playSound('win');
             ghostRef.current = [];
             path.clear();
@@ -203,6 +205,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
         trail: trail.points,
         ghost: ghostRef.current,
         hintFn: s.hintFn,
+        pulse: !reduceMotion,
         particles,
         hideBall: swallowed,
       });
