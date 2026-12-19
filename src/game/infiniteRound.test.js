@@ -41,4 +41,15 @@ describe('sonsuz mod turları', () => {
     }
     expect(withWalls).toBeGreaterThan(15);
   });
+
+  it('duvarsız turlarda da ipucu için çözüm bulunur', () => {
+    let found = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = generateRound(0, seeded(seed));
+      if (!r.solution) continue;
+      found++;
+      expect(solves({ ...INFINITE_PHYSICS, obstacles: [] }, r.start, r.target, r.solution)).toBe(true);
+    }
+    expect(found).toBeGreaterThan(15);
+  });
 });

@@ -130,6 +130,25 @@ function drawPortal(ctx, vp, target, viewZoom, time = 0) {
   ctx.strokeStyle = '#d8b4fe'; ctx.lineWidth = 1; ctx.shadowBlur = 0; ctx.stroke();
 }
 
+// İpucu: çözüm eğrisi soluk kesik çizgi.
+function drawHint(ctx, vp, fn) {
+  ctx.save();
+  ctx.setLineDash([10, 8]);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+  ctx.beginPath();
+  let penDown = false;
+  for (let sx = 0; sx < vp.width; sx += 3) {
+    const y = fn((sx - vp.cx) / vp.unit);
+    if (!Number.isFinite(y)) { penDown = false; continue; }
+    const sy = vp.cy - y * vp.unit;
+    if (penDown) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
+    penDown = true;
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawFunction(ctx, vp, fn, color) {
   ctx.beginPath();
   ctx.strokeStyle = color;
@@ -211,12 +230,13 @@ function drawBall(ctx, vp, ball, viewZoom) {
 }
 
 /** editor: { selectedIndex } verilirse duvarlar sabit, salınım aralığı ve seçim tutamaçları çizilir. */
-export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall }) {
+export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn }) {
   ctx.clearRect(0, 0, vp.width, vp.height);
   drawGrid(ctx, vp);
   drawObstacles(ctx, vp, obstacles, time, editor);
   if (editor) drawEditorExtras(ctx, vp, obstacles, editor.selectedIndex, editor.handleSize);
   drawPortal(ctx, vp, target, zoom, time);
+  if (hintFn) drawHint(ctx, vp, hintFn);
   drawFunction(ctx, vp, fn, lineColor);
   drawGhost(ctx, vp, ghost);
   drawTrail(ctx, vp, trail, zoom);

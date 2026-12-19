@@ -78,7 +78,7 @@ const round1 = (n) => Math.round(n * 10) / 10;
  */
 export function generateRound(score, rng = Math.random) {
   const walls = wallCountFor(score);
-  if (walls === 0) return { ...positions(rng, 4), obstacles: [] };
+  if (walls === 0) return plainRound(rng);
 
   for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
     const { start, target } = positions(rng, 8 + walls * 2);
@@ -92,5 +92,12 @@ export function generateRound(score, rng = Math.random) {
     const solution = findSolution(level, start, target);
     if (solution) return { start, target, obstacles, solution, straight };
   }
-  return { ...positions(rng, 4), obstacles: [] };
+  return plainRound(rng);
+}
+
+// Duvarsız tur; ipucu için bir çözüm de aranır (bulunamazsa ipucu gösterilmez).
+function plainRound(rng) {
+  const { start, target } = positions(rng, 4);
+  const solution = findSolution({ ...INFINITE_PHYSICS, obstacles: [] }, start, target);
+  return { start, target, obstacles: [], ...(solution ? { solution } : {}) };
 }

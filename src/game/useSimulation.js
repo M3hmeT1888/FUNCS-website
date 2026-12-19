@@ -18,9 +18,10 @@ import { defaultFitPoints, fitView, fitZoom } from './view';
  * @param {{x:number,y:number}[]} [options.fitPoints]  Ekrana sığdırılacak noktalar (varsayılan: top, portal, engeller)
  * @param {boolean} [options.fitCenter]  Sığdırırken kamerayı noktaların ortasına al
  * @param {boolean} [options.keyboard=true]  Enter ile başlat/duraklat açık mı
+ * @param {(x:number)=>number} [options.hintFn]  Verilirse ipucu eğrisi kesik çizgiyle çizilir
  * @param {() => void} [options.onStart]  Baştan başlatılınca (devam ettirmede değil)
  */
-export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard = true, fitPoints, fitCenter = false }) {
+export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard = true, fitPoints, fitCenter = false, hintFn }) {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
 
@@ -36,7 +37,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
   // Döngünün her karede en güncel değerleri görmesi için ref'ler.
   // Böylece denklem her değiştiğinde döngü baştan kurulmaz.
   const live = useRef({});
-  live.current = { level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard, fitPoints, fitCenter, status };
+  live.current = { level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard, fitPoints, fitCenter, hintFn, status };
 
   const elapsedRef = useRef(0); // Bu denemede oynanan süre (duraklatma hariç), saniye
   const resetBall = useCallback(() => {
@@ -201,6 +202,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
         editor: s.editor,
         trail: trail.points,
         ghost: ghostRef.current,
+        hintFn: s.hintFn,
         particles,
         hideBall: swallowed,
       });

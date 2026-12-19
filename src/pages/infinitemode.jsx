@@ -22,6 +22,8 @@ export default function InfiniteMode() {
   const timeoutRef = useRef(null);
   // Bu turun konumları: kamera bunları ekrana sığdırır (telefonda da görünsün).
   const [round, setRound] = useState({ start: BASE_LEVEL.start, target: BASE_LEVEL.target, obstacles: [] });
+  const [hintShown, setHintShown] = useState(false);
+  const hintRef = useRef(false); // onWin'de güncel değer lazım
   const level = useMemo(() => ({ ...BASE_LEVEL, obstacles: round.obstacles }), [round]);
   const fitPoints = useMemo(() => {
     const points = [round.start, round.target];
@@ -40,13 +42,18 @@ export default function InfiniteMode() {
     fixedBounds: WORLD_BOUNDS,
     fitPoints,
     fitCenter: true,
+    hintFn: hintShown ? round.solution : undefined,
     onStart: () => setWinMsg(''),
     onWin: () => {
-      scoreRef.current += 1;
-      setScore(scoreRef.current);
-      const result = submitScore(scoreRef.current);
-      setBest(result.best);
-      setWinMsg(result.isNew && result.best > 1 ? 'YENİ REKOR!' : 'PORTALA GİRDİ!');
+      if (hintRef.current) {
+        setWinMsg('İPUCUYLA GEÇİLDİ (+0)'); // İpucu kullanılan tur puan vermez
+      } else {
+        scoreRef.current += 1;
+        setScore(scoreRef.current);
+        const result = submitScore(scoreRef.current);
+        setBest(result.best);
+        setWinMsg(result.isNew && result.best > 1 ? 'YENİ REKOR!' : 'PORTALA GİRDİ!');
+      }
       timeoutRef.current = setTimeout(() => {
         setWinMsg('');
         newRound();
@@ -56,11 +63,13 @@ export default function InfiniteMode() {
   const { placeBall, placeTarget, reset } = sim;
 
   const newRound = useCallback(() => {
-    const { start, target, obstacles } = generateRound(scoreRef.current);
+    const { start, target, obstacles, solution } = generateRound(scoreRef.current);
     reset();
     placeBall(start);
     placeTarget(target);
-    setRound({ start, target, obstacles });
+    setRound({ start, target, obstacles, solution });
+    hintRef.current = false;
+    setHintShown(false);
     setFuncText('');
   }, [placeBall, placeTarget, reset]);
 
@@ -90,12 +99,24 @@ export default function InfiniteMode() {
 
   const overlay = (
     <>
+      <div className="absolute bottom-3 left-3 md:bottom-6 md:left-6 flex gap-2 z-10">
       <button
         onClick={newRound}
-        className="absolute bottom-3 left-3 md:bottom-6 md:left-6 px-4 py-1.5 md:px-6 md:py-2 text-sm md:text-base bg-rose-600/20 border border-rose-500 text-rose-400 rounded-lg hover:bg-rose-600 hover:text-white transition-all shadow-lg font-bold tracking-widest z-10"
+        className="px-4 py-1.5 md:px-6 md:py-2 text-sm md:text-base bg-rose-600/20 border border-rose-500 text-rose-400 rounded-lg hover:bg-rose-600 hover:text-white transition-all shadow-lg font-bold tracking-widest"
       >
         ZORU GEÇ
       </button>
+      {round.solution && (
+        <button
+          onClick={() => { hintRef.current = true; setHintShown(true); }}
+          disabled={hintShown}
+          title="Bir çözüm yolunu gösterir; bu tur puan vermez"
+          className="px-4 py-1.5 md:px-6 md:py-2 text-sm md:text-base bg-amber-500/10 border border-amber-500 text-amber-400 rounded-lg hover:bg-amber-500 hover:text-slate-950 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-lg font-bold tracking-widest"
+        >
+          İPUCU
+        </button>
+      )}
+      </div>
       {winMsg && (
         <div className="absolute inset-0 bg-[#020617]/80 backdrop-blur-sm flex flex-col items-center justify-center z-50 p-4 text-center">
           <h2 className="text-3xl md:text-6xl font-black text-emerald-500 mb-4 animate-bounce drop-shadow-[0_0_20px_rgba(16,185,129,0.5)]">{winMsg}</h2>
