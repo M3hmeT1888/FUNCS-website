@@ -25,7 +25,7 @@ function RangeRow({ label, value, min, max, step, onChange }) {
 
 export function EditorPanel({
   design, selected, savedLevels, status,
-  onAddWall, onDelete, onToggleMoving, onOscChange, onNameChange, onSave, onNew, onOpen, onRemove, onTemplate,
+  onAddWall, onDelete, onToggleMoving, onOscChange, onNameChange, onSave, onNew, onOpen, onRemove, onTemplate, onUndo, onRedo, canUndo, canRedo,
 }) {
   const wallCount = design.obstacles.length;
   const full = wallCount >= MAX_OBSTACLES;
@@ -45,6 +45,14 @@ export function EditorPanel({
         >
           + DUVAR EKLE
         </button>
+        <div className="flex gap-2">
+          <button onClick={onUndo} disabled={!canUndo} aria-label="Geri al" title="Geri al (Ctrl+Z)" className={`${ghostButton} flex-1 border-slate-700 text-slate-300 hover:bg-slate-800`}>
+            ↶ GERİ AL
+          </button>
+          <button onClick={onRedo} disabled={!canRedo} aria-label="Yinele" title="Yinele (Ctrl+Shift+Z)" className={`${ghostButton} flex-1 border-slate-700 text-slate-300 hover:bg-slate-800`}>
+            YİNELE ↷
+          </button>
+        </div>
         {full && <p className="text-[9px] text-slate-500 italic">En fazla {MAX_OBSTACLES} duvar.</p>}
 
         {selected ? (

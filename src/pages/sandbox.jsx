@@ -9,6 +9,7 @@ import { EditorPanel } from '../game/EditorPanel';
 import { MAX_OBSTACLES, createObstacleAt, hitTest, moveObstacle, resizeObstacle, snap } from '../game/editorGeometry';
 import { BASE_UNIT_SIZE } from '../game/render';
 import { MAX_ZOOM, MIN_ZOOM, pinchZoom } from '../game/view';
+import { canRedo, canUndo, checkpoint, createHistory, redo, undo } from '../game/history';
 
 // Sandbox fiziği sabit (tasarım belgesi: yerçekimi/sürtünme ayarlanamaz).
 const PHYSICS = { zoom: 1, gravity: 0.0002, friction: 0.999 };
@@ -47,6 +48,28 @@ export default function Sandbox() {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [savedLevels, setSavedLevels] = useState(() => listCustomLevels());
   const [editorStatus, setEditorStatus] = useState(null); // { ok, text }
+  const [history, setHistory] = useState(() => createHistory());
+  const designRef = useRef(design);
+  designRef.current = design;
+  const lastOscChange = useRef(0);
+  // Bir değişiklikten önce çağrılır: mevcut tasarım geri alınabilir olur.
+  const markChange = useCallback(() => setHistory((h) => checkpoint(h, designRef.current)), []);
+  const undoChange = useCallback(() => {
+    const r = undo(history, designRef.current);
+    if (r.state === designRef.current) return;
+    dragRef.current = null;
+    setHistory(r.history);
+    setDesign(r.state);
+    setSelectedIndex(null);
+  }, [history]);
+  const redoChange = useCallback(() => {
+    const r = redo(history, designRef.current);
+    if (r.state === designRef.current) return;
+    dragRef.current = null;
+    setHistory(r.history);
+    setDesign(r.state);
+    setSelectedIndex(null);
+  }, [history]);
 
   // --- Dene ---
   const [params, setParams] = useState({ a: 0.5, b: 0 });
@@ -116,27 +139,39 @@ export default function Sandbox() {
   const deleteSelected = useCallback(() => {
     if (selectedIndex == null) return;
     dragRef.current = null; // Silinen duvarın sürüklemesi, kayan indeksle başka duvarı bozmasın.
+    markChange();
     setDesign((d) => ({ ...d, obstacles: d.obstacles.filter((_, i) => i !== selectedIndex) }));
     setSelectedIndex(null);
-  }, [selectedIndex]);
+  }, [selectedIndex, markChange]);
 
   const addWall = () => {
     if (design.obstacles.length >= MAX_OBSTACLES) return;
     const rect = canvasRef.current.getBoundingClientRect();
     const center = toWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    markChange();
     setDesign((d) => ({ ...d, obstacles: [...d.obstacles, createObstacleAt(center)] }));
     setSelectedIndex(design.obstacles.length);
   };
 
-  const toggleMoving = () => updateObstacle(selectedIndex, (o) => {
+  const toggleMoving = () => {
+    markChange();
+    updateObstacle(selectedIndex, (o) => {
     if (o.oscillate) {
       const { oscillate: _removed, ...rest } = o;
       return rest;
     }
     return { ...o, oscillate: { ...DEFAULT_OSC } };
-  });
+    });
+  };
 
-  const changeOsc = (patch) => updateObstacle(selectedIndex, (o) => ({ ...o, oscillate: { ...o.oscillate, ...patch } }));
+  const changeOsc = (patch) => {
+    // Kaydırıcıyı sürüklerken her adım ayrı geri alma olmasın: kısa aralıktaki değişiklikler tek kayıt.
+    const now = Date.now();
+    if (now - lastOscChange.current > 600) markChange();
+    lastOscChange.current = now;
+    oscUpdate(patch);
+  };
+  const oscUpdate = (patch) => updateObstacle(selectedIndex, (o) => ({ ...o, oscillate: { ...o.oscillate, ...patch } }));
 
   const saveDesign = () => {
     const saved = saveCustomLevel(design);
@@ -156,12 +191,14 @@ export default function Sandbox() {
 
   const newDesign = () => {
     if (!confirmDiscard()) return;
+    markChange();
     setDesign(freshLevel());
     setSelectedIndex(null);
   };
 
   const openDesign = (lvl) => {
     if (lvl.id === design.id || !confirmDiscard()) return;
+    markChange();
     setDesign(structuredClone(lvl));
     setSelectedIndex(null);
     if (!isDesign) switchTab('design');
@@ -170,6 +207,7 @@ export default function Sandbox() {
   // Şablon yeni, kaydedilmemiş bir tasarım olarak açılır (şablonun kendisi değişmez).
   const openTemplate = (t) => {
     if (!confirmDiscard()) return;
+    markChange();
     setDesign(structuredClone({ name: t.name, ...t.level }));
     setSelectedIndex(null);
   };
@@ -190,10 +228,15 @@ export default function Sandbox() {
         e.preventDefault();
         deleteSelected();
       }
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'y')) {
+        e.preventDefault();
+        if (key === 'y' || e.shiftKey) redoChange(); else undoChange();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDesign, deleteSelected]);
+  }, [isDesign, deleteSelected, undoChange, redoChange]);
 
   // --- Canvas: sürükleme, kaydırma, zoom (fare ve dokunma) ---
   const sceneForHit = () => ({ ball: design.start, target: design.target, obstacles: design.obstacles, selectedIndex });
@@ -225,6 +268,7 @@ export default function Sandbox() {
       else if (hit.kind === 'none') setSelectedIndex(null);
     }
     const original = hit.index != null ? design.obstacles[hit.index] : null;
+    if (['ball', 'target', 'obstacle', 'handle'].includes(hit.kind)) markChange();
     dragRef.current = { ...hit, from: p, original, pan: { ...viewRef.current.pan } };
   };
 
@@ -368,6 +412,10 @@ export default function Sandbox() {
           onOpen={openDesign}
           onRemove={removeDesign}
           onTemplate={openTemplate}
+          onUndo={undoChange}
+          onRedo={redoChange}
+          canUndo={canUndo(history, design)}
+          canRedo={canRedo(history)}
         />
       ) : (
         playPanel
