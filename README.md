@@ -23,7 +23,7 @@
     * Yerçekimi, sürtünme ve eğim ivmelenmesi hesaplamaları.
     * Eğimli yüzeylerde (paraboller dahil) gerçekçi kayma ve salınım hareketi.
 * **Oyunlaştırma:**
-    * Özel tasarlanmış **8 bölümlük Level Sistemi** (doğru, parabol, mutlak değer, sinüs dalgası, hareketli kapı).
+    * Özel tasarlanmış **10 bölümlük Level Sistemi** (doğru, parabol, mutlak değer, sinüs, kosinüs, hareketli kapılar).
       Her bölümün çözülebilirliği otomatik testlerle doğrulanır; tamamlanan bölümler ✓ ile işaretlenir.
     * **Sonsuz Mod:** rekor tarayıcıda saklanır; skor 3'ten sonra duvarlar çıkar (her tur simülasyonla çözülebilir doğrulanır). **İPUCU** çözüm yolunu kesik çizgiyle gösterir; ipuçlu tur puan vermez.
     * **Günlük Bulmaca:** her gün herkese aynı, tarihten üretilen duvarlı tur; en iyi süre ve gün serisi (🔥).

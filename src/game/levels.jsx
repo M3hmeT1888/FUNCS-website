@@ -146,6 +146,45 @@ export const LEVELS = [
       </>
     ),
   },
+  {
+    id: 9,
+    name: 'ZİKZAK',
+    start: { x: -8, y: 5.1 },
+    target: { x: 7.5, y: -3.3 },
+    zoom: 0.8,
+    gravity: 0.0008,
+    friction: 0.998,
+    obstacles: [
+      { x1: -3.5, x2: -2.8, y1: 1.8, y2: Infinity },
+      { x1: -0.35, x2: 0.35, y1: -Infinity, y2: 0.2 },
+      { x1: 2.8, x2: 3.5, y1: -1.3, y2: Infinity },
+    ],
+    placeholder: 'Örn: cos(x) - x',
+    hint: (
+      <>
+        * Üç lazer sırayla üstten, alttan, üstten. Yol tam tepeleri ve çukurları doğru yerde yapmalı.<br />
+        * İpucu: <Ex>cos(x)</Ex> tepesini x = 0&apos;da, çukurlarını x = ±π (≈3.14) civarında yapar. Bir iniş ekle ve boyunu ayarla.
+      </>
+    ),
+  },
+  {
+    id: 10,
+    name: 'FİNAL',
+    start: { x: -9, y: 7 },
+    target: { x: 8, y: 3 },
+    zoom: 0.8,
+    gravity: 0.0001,
+    friction: 1,
+    obstacles: [
+      { x1: -1, x2: 1, y1: 0, y2: Infinity },
+      { x1: 4, x2: 4.8, y1: -1, y2: 2.5, oscillate: { amplitude: 2.5, speed: 1.1 } },
+      { x1: -Infinity, x2: Infinity, y1: -Infinity, y2: -5 }, // Zemin
+    ],
+    placeholder: 'Örn: 0.7abs(x) - 3',
+    startLabel: 'ATEŞLE!',
+    story:
+      '"Son sınav: ortadaki duvarın altından geç, karşı yokuşa tırman ve hareketli kapı açılırken portala ulaş. Yol da zamanlama da senden!"',
+  },
 ];
 
 export const LEVEL_COUNT = LEVELS.length;

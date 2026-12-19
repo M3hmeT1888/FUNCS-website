@@ -33,6 +33,7 @@ const CASES = {
   6: { solution: '0.8abs(x) - 2', fails: ['-0.2x + 1'] },
   7: { solution: '0.5sin(x) - 0.5x', fails: ['-0.5x', '-0.5x - 0.3', '-0.5x + 0.3'] },
   8: { solution: '0.1(x-2)^2 - 4', fails: ['-x - 2'] },
+  9: { solution: '0.5cos(x) - 0.5x', fails: ['-0.5x', '-0.5x + 0.3', '-0.5x - 0.3', '0.5sin(x) - 0.5x'] },
 };
 
 describe('bölümler çözülebilir', () => {
@@ -48,6 +49,15 @@ describe('bölümler çözülebilir', () => {
       });
     }
   }
+
+  it('10. bölüm (final) doğru anda ateşlenirse kazanılır, düz çizgi geçemez', () => {
+    const level = LEVELS.find((l) => l.id === 10);
+    const times = Array.from({ length: 29 }, (_, k) => k * 0.2);
+    for (const size of SIZES) {
+      expect(times.filter((t) => play(level, '0.7abs(x) - 2.84', size, t) === 'win').length).toBeGreaterThan(5);
+    }
+    expect(times.some((t) => play(level, '-0.24x + 4.8', SIZES[0], t) === 'win')).toBe(false);
+  });
 
   it('3. bölüm (hareketli kapı) doğru anda ateşlenirse kazanılır', () => {
     const level = LEVELS.find((l) => l.id === 3);
