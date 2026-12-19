@@ -105,3 +105,21 @@ export function submitTime(level, seconds, storage = defaultStorage()) {
   }
   return { best: seconds, isNew: true };
 }
+
+const TUTORIAL_KEY = 'tutorialSeen';
+
+export function hasSeenTutorial(storage = defaultStorage()) {
+  try {
+    return storage ? storage.getItem(TUTORIAL_KEY) === '1' : true;
+  } catch {
+    return true; // Kaydedilemiyorsa her girişte tekrar çıkmasın.
+  }
+}
+
+export function markTutorialSeen(storage = defaultStorage()) {
+  try {
+    storage?.setItem(TUTORIAL_KEY, '1');
+  } catch {
+    // Kaydedilemedi.
+  }
+}

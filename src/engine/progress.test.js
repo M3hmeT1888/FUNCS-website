@@ -100,3 +100,20 @@ describe('en iyi süreler', () => {
     expect(() => submitTime(1, 2, broken)).not.toThrow();
   });
 });
+
+import { hasSeenTutorial, markTutorialSeen } from './progress';
+
+describe('eğitim', () => {
+  it('bir kez görülünce tekrar gösterilmez', () => {
+    const storage = memoryStorage();
+    expect(hasSeenTutorial(storage)).toBe(false);
+    markTutorialSeen(storage);
+    expect(hasSeenTutorial(storage)).toBe(true);
+  });
+
+  it('storage yoksa eğitim gösterilmez (her seferinde çıkmasın)', () => {
+    const broken = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
+    expect(hasSeenTutorial(broken)).toBe(true);
+    expect(() => markTutorialSeen(broken)).not.toThrow();
+  });
+});

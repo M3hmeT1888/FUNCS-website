@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { compileFunction } from '../engine/parser';
-import { getBestTimes, getUnlockedLevel, markCompleted, submitTime, unlockLevel } from '../engine/progress';
+import { getBestTimes, getUnlockedLevel, hasSeenTutorial, markCompleted, markTutorialSeen, submitTime, unlockLevel } from '../engine/progress';
 import { LEVEL_COUNT } from '../game/levels';
 import { useSimulation } from '../game/useSimulation';
 import { EquationInput, GameLayout, PlayControls } from '../game/GameLayout';
@@ -18,6 +18,22 @@ function LevelGame({ level }) {
 
   const [funcText, setFuncText] = useState('');
   const [autoRestart, setAutoRestart] = useState(false);
+  const [tutorial, setTutorial] = useState(() => level.id === 1 && !hasSeenTutorial());
+  const closeTutorial = () => {
+    markTutorialSeen();
+    setTutorial(false);
+  };
+  // Eğitim açıkken Enter kartı kapatır.
+  useEffect(() => {
+    if (!tutorial) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Enter' || e.target instanceof HTMLButtonElement) return;
+      markTutorialSeen();
+      setTutorial(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tutorial]);
   const [won, setWon] = useState(null); // { time, best, isNew } kazanınca
   const { fn, error } = useMemo(() => compileFunction(funcText), [funcText]);
 
@@ -26,6 +42,7 @@ function LevelGame({ level }) {
     fn,
     lineColor: '#a855f7',
     autoRestart,
+    keyboard: !tutorial, // Eğitim kartı açıkken Enter oyunu arkada başlatmasın
     onStart: () => setWon(null),
     onWin: (time) => {
       // Kilit, kazanıldığı anda açılır (eskiden "Sonraki Bölüm" butonuna basmak gerekiyordu).
@@ -57,6 +74,22 @@ function LevelGame({ level }) {
   const footer = (
     <div className="text-[10px] text-slate-600 font-bold uppercase tracking-widest text-center">
       BÖLÜM {level.id} / {LEVEL_COUNT}{isFinal && ' (FİNAL)'}
+    </div>
+  );
+
+  const tutorialCard = tutorial && (
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-[#020617]/60 backdrop-blur-[2px]">
+      <div role="dialog" aria-label="Nasıl oynanır" className="w-full max-w-sm p-5 md:p-6 rounded-2xl border border-blue-500/40 bg-[#0f172a] shadow-[0_0_40px_rgba(37,99,235,0.25)] font-mono">
+        <h2 className="text-lg font-black text-white tracking-widest mb-4">NASIL OYNANIR?</h2>
+        <ol className="space-y-3 text-xs text-slate-300">
+          <li><span className="text-blue-400 font-black mr-2">1</span>Kırmızı top bir eğrinin üstüne düşüp yuvarlanır. Eğriyi sen yazarsın: <span className="text-purple-300 font-bold">y = -0.5x</span></li>
+          <li><span className="text-blue-400 font-black mr-2">2</span>Yazdıkça çizgi ekranda değişir. Portala uzanan bir yol çiz.</li>
+          <li><span className="text-blue-400 font-black mr-2">3</span><span className="text-white font-bold">BAŞLAT</span>&apos;a bas (veya Enter). Top portala girerse kazanırsın!</li>
+        </ol>
+        <button onClick={closeTutorial} className="mt-5 w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-xl tracking-[0.3em] transition-colors">
+          ANLADIM
+        </button>
+      </div>
     </div>
   );
 
@@ -104,7 +137,7 @@ function LevelGame({ level }) {
       sidebar={sidebar}
       footer={footer}
       sim={sim}
-      overlay={overlay}
+      overlay={<>{tutorialCard}{overlay}</>}
       equationLabel={`y = ${funcText || '0'}`}
     />
   );
