@@ -5,6 +5,7 @@ import { currentStreak, dailyRound, dateKey, getDailyResults, recordDaily } from
 import { INFINITE_PHYSICS, WORLD_BOUNDS } from '../game/infiniteRound';
 import { useSimulation } from '../game/useSimulation';
 import { EquationInput, GameLayout, PlayControls } from '../game/GameLayout';
+import { COLORS } from '../game/render';
 
 export default function DailyPage() {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export default function DailyPage() {
   const sim = useSimulation({
     level,
     fn,
-    lineColor: '#f59e0b',
+    lineColor: COLORS.ink,
     autoRestart,
     fixedBounds: WORLD_BOUNDS,
     fitPoints,
@@ -51,18 +52,18 @@ export default function DailyPage() {
   const sidebar = (
     <>
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-3 font-mono" data-testid="daily-stats">
-          <div className="p-2 md:p-3 rounded-xl border border-amber-500/30 bg-[#020617] text-center">
-            <div className="text-[10px] text-amber-400 font-bold tracking-widest">SERİ</div>
-            <div className="text-lg md:text-2xl font-black text-white">{streak} 🔥</div>
+        <div className="note flex justify-between gap-4" data-testid="daily-stats">
+          <div>
+            <div className="text-sm text-pencil-soft">Seri</div>
+            <div className="font-hand font-bold text-3xl leading-tight">{streak} gün</div>
           </div>
-          <div className="p-2 md:p-3 rounded-xl border border-amber-500/30 bg-[#020617] text-center">
-            <div className="text-[10px] text-amber-400 font-bold tracking-widest">BUGÜN</div>
-            <div className="text-lg md:text-2xl font-black text-white">{best != null ? `${best.toFixed(2)}` : '—'}</div>
+          <div className="text-right">
+            <div className="text-sm text-pencil-soft">Bugünkü süren</div>
+            <div className="font-hand font-bold text-3xl leading-tight">{best != null ? `${best.toFixed(2)} sn` : 'Henüz yok'}</div>
           </div>
         </div>
-        <EquationInput value={funcText} onChange={setFuncText} placeholder="Denklemi girin..." error={error}>
-          * Bugünün bulmacası herkese aynı. Yarın yenisi gelir; her gün çözerek serini büyüt.
+        <EquationInput value={funcText} onChange={setFuncText} placeholder="Örn: -0.5x + 1" error={error}>
+          Bugünün bulmacası herkese aynı. Yarın yenisi gelir; her gün çözerek serini büyüt.
         </EquationInput>
       </div>
       <PlayControls sim={sim} autoRestart={autoRestart} setAutoRestart={setAutoRestart} />
@@ -70,38 +71,35 @@ export default function DailyPage() {
   );
 
   const overlay = won && (
-    <div className="absolute inset-0 bg-[#020617]/90 backdrop-blur-md flex flex-col items-center justify-center z-50 p-4 text-center font-mono">
-      <h2 className="text-3xl md:text-6xl font-black text-amber-400 mb-4 md:mb-6 drop-shadow-[0_0_20px_rgba(245,158,11,0.5)]">GÜNÜN BULMACASI ÇÖZÜLDÜ!</h2>
-      <div className="mb-6 flex gap-8 uppercase tracking-widest">
-        <div>
-          <div className="text-[10px] text-slate-500">Süre</div>
-          <div className="text-2xl md:text-3xl font-black text-white">{won.time.toFixed(2)} sn</div>
+    <div className="absolute inset-0 bg-paper/75 flex items-center justify-center z-50 p-4">
+      <div className="note w-full max-w-md p-6 md:p-8 text-center -rotate-[0.6deg] shadow-[6px_6px_0_#262a33]">
+        <h2 className="font-hand font-bold text-4xl md:text-5xl leading-none"><span className="marked">Günün bulmacası çözüldü!</span></h2>
+        <dl className="mt-5 flex justify-center gap-10">
+          <div>
+            <dt className="text-sm text-pencil-soft">Süre</dt>
+            <dd className="font-hand font-bold text-3xl">{won.time.toFixed(2)} sn</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-pencil-soft">Seri</dt>
+            <dd className="font-hand font-bold text-3xl">{streak} gün</dd>
+          </div>
+        </dl>
+        {won.isNew && <p className="mt-1 font-hand font-bold text-xl text-redpen">Bugünkü en iyi süren!</p>}
+        <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+          <button onClick={() => { setWon(null); sim.reset(); }} className="btn">Tekrar</button>
+          <button onClick={() => navigate('/')} className="btn btn-ink">Ana sayfa</button>
         </div>
-        <div>
-          <div className="text-[10px] text-slate-500">Seri</div>
-          <div className="text-2xl md:text-3xl font-black text-white">{streak} 🔥</div>
-        </div>
-      </div>
-      {won.isNew && <p className="-mt-2 mb-6 text-xs text-amber-400 font-bold tracking-[0.3em] animate-pulse">YENİ EN İYİ SÜRE!</p>}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <button onClick={() => { setWon(null); sim.reset(); }} className="px-6 py-3 border-2 border-slate-600 text-slate-300 font-bold hover:bg-slate-800 rounded-xl tracking-widest">
-          TEKRAR
-        </button>
-        <button onClick={() => navigate('/')} className="px-6 py-3 bg-amber-500 text-slate-950 font-black rounded-xl hover:bg-amber-400 tracking-widest">
-          ANA MENÜ
-        </button>
       </div>
     </div>
   );
 
   return (
     <GameLayout
-      subtitle={`GÜNLÜK · ${today}`}
+      subtitle={`Günün bulmacası, ${new Date(today + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`}
       sidebar={sidebar}
       sim={sim}
       overlay={overlay}
       equationLabel={`y = ${funcText || '0'}`}
-      equationColor="text-amber-400"
     />
   );
 }

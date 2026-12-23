@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-// Ana sayfa arka planı: kayan bir dalga üzerinde yuvarlanan top. Sadece süs; oyun koduna bağlı değil.
+// Ana sayfa resmi: deftere çizilmiş bir eğri, üstünde yuvarlanıp sarı portala düşen top.
+const INK = '#2747c9';
+const PENCIL = '#262a33';
+const RED = '#cf3a2b';
+const MARKER = '#ffe347';
+
 export default function HeroBackground() {
   const canvasRef = useRef(null);
 
@@ -23,41 +28,57 @@ export default function HeroBackground() {
     resize();
     window.addEventListener('resize', resize);
 
-    const wave = (x, t, k) => height * 0.72 + Math.sin(x * 0.006 + t * 0.6 + k) * height * 0.08 + Math.sin(x * 0.013 - t * 0.4 + k) * height * 0.03;
+    // Soldan yüksekten başlayıp dalgalanarak sağ alta inen eğri.
+    const curve = (x) => {
+      const u = x / width;
+      return height * (0.18 + 0.5 * u) + Math.sin(u * 9) * height * 0.08;
+    };
+    const portal = () => ({ x: width * 0.9, y: Math.min(curve(width * 0.9) + 26, height - 14) });
 
     const draw = (now) => {
-      const t = reduceMotion ? 0 : now / 1000;
       ctx.clearRect(0, 0, width, height);
 
-      // Izgara
-      ctx.strokeStyle = 'rgba(59, 130, 246, 0.06)';
-      ctx.lineWidth = 1;
-      const step = 48;
-      for (let x = (-(t * 12) % step); x < width; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
-      for (let y = 0; y < height; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
-
-      // Dalgalar
-      [['rgba(59, 130, 246, 0.25)', 1.7], ['rgba(168, 85, 247, 0.55)', 0]].forEach(([color, k]) => {
-        ctx.beginPath();
-        for (let x = 0; x <= width; x += 6) {
-          const y = wave(x, t, k);
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      });
-
-      // Top: dalga boyunca soldan sağa gider
-      const bx = reduceMotion ? width * 0.3 : ((t * 90) % (width + 80)) - 40;
-      const by = wave(bx, t, 0) - 10;
+      // Eğri: tükenmez kalem
       ctx.beginPath();
-      ctx.arc(bx, by, 9, 0, Math.PI * 2);
-      ctx.fillStyle = '#f43f5e';
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = '#f43f5e';
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      for (let x = -10; x <= width * 0.86; x += 4) {
+        const y = curve(x);
+        if (x === -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Portal
+      const p = portal();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 34, 11, 0, 0, Math.PI * 2);
+      ctx.fillStyle = MARKER; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = PENCIL; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 17, 4.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = PENCIL; ctx.fill();
+
+      // Top: eğri boyunca hızlanarak iner, sonunda portala düşer, baştan başlar.
+      const cycle = 6;
+      const t = reduceMotion ? 0.35 : ((now / 1000) % cycle) / cycle;
+      const end = width * 0.86;
+      let bx;
+      let by;
+      if (t < 0.85) {
+        bx = 40 + (end - 40) * (t / 0.85) ** 1.6;
+        by = curve(bx) - 13;
+      } else {
+        const k = (t - 0.85) / 0.15;
+        bx = end + (p.x - end) * k;
+        by = curve(end) - 13 + (p.y - curve(end) + 13) * k * k;
+      }
+      if (t < 0.97) {
+        ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2);
+        ctx.fillStyle = RED; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = PENCIL; ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx - 4.5, by - 4.5, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+      }
 
       if (!reduceMotion) frameId = requestAnimationFrame(draw);
     };

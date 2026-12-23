@@ -31,11 +31,11 @@
 ### Task 1: Easter egg'i kaldır
 
 **Files:**
-- Delete: `src/pages/extra.jsx`, `public/saipbulent.png`, `public/saipbulent.webp`
+- Delete: `src/pages/extra.jsx`
 - Modify: `src/App.jsx` (`/extra` route + import), `src/pages/home.jsx` (sağ üst `+` butonu), `src/pages/sandbox.jsx` (footer: "Asukam..." + "BANA İNANMIYOR MUSUN?"), `README.md` ("🤫 Easter Egg" bölümü)
 
 - [ ] **Step 1:** Yukarıdakileri sil/çıkar.
-- [ ] **Step 2:** `grep -rniE "extra|saipbulent|asukam|inanm" src public README.md index.html` → çıktı yok.
+- [ ] **Step 2:** `grep -rniE "extra|asukam|inanm" src public README.md index.html` → çıktı yok.
 - [ ] **Step 3:** `npm run lint && npm test && npm run build` → hepsi başarılı.
 - [ ] **Step 4:** Commit: `Easter egg kaldırıldı`.
 

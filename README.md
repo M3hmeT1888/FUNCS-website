@@ -1,6 +1,6 @@
-# 🚀 SaipFuncs | Fizik & Matematik Simülasyonu
+# BaldıkFuncs | Fonksiyonla yol çiz
 
-**SaipFuncs**, matematiksel fonksiyonları fiziksel bir ortamda simüle eden, interaktif bir öğrenme ve test platformudur. Kullanıcıların doğrusal ve karmaşık fonksiyonlar (parabol vb.) üzerinde bir nesnenin hareketini gözlemlemesine olanak tanır.
+**BaldıkFuncs**, matematiksel fonksiyonları fiziksel bir ortamda simüle eden, interaktif bir öğrenme ve test platformudur. Kullanıcıların doğrusal ve karmaşık fonksiyonlar (parabol vb.) üzerinde bir nesnenin hareketini gözlemlemesine olanak tanır.
 
 ![Versiyon](https://img.shields.io/badge/version-1.2.0-blue)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
@@ -11,23 +11,23 @@
 ## 🛠 Öne Çıkan Özellikler
 
 * **Dinamik Fonksiyon Motoru:**
-    * **Sürükleme Modu:** $y = ax + b$ formülündeki parametreleri slider (kaydırıcı) ile anlık değiştirme.
-    * **Yazma Modu:** $x^2$, $2x^2 - 3$, $\sin(x)$, $\sqrt{x}$ gibi fonksiyonları doğrudan metin olarak girme desteği.
+    * **Kaydırıcı Modu:** $y = ax + b$ formülündeki parametreleri slider (kaydırıcı) ile anlık değiştirme.
+    * **Yazarak Mod:** $x^2$, $2x^2 - 3$, $\sin(x)$, $\sqrt{x}$ gibi fonksiyonları doğrudan metin olarak girme desteği.
     * Desteklenenler: `+ - * / ^`, örtük çarpma (`2x`, `2(x+1)`), `sin cos tan sqrt abs log exp pi e`.
     * Denklemler [mathjs](https://mathjs.org) ile güvenli şekilde okunur; yazılan metin JavaScript olarak çalıştırılmaz.
 * **Gelişmiş Navigasyon (Map System):**
     * Mouse tekerleği ile **Zoom (Yakınlaşma/Uzaklaşma)**.
     * Basılı tutarak serbestçe **Pan (Kaydırma)** yapabilme.
-    * Tek tıkla **⌖ Merkeze Dön** özelliği.
+    * Tek tıkla **⌖ Görünümü sıfırla** özelliği.
 * **Gerçekçi Fizik Motoru:**
     * Yerçekimi, sürtünme ve eğim ivmelenmesi hesaplamaları.
     * Eğimli yüzeylerde (paraboller dahil) gerçekçi kayma ve salınım hareketi.
 * **Oyunlaştırma:**
     * Özel tasarlanmış **10 bölümlük Level Sistemi** (doğru, parabol, mutlak değer, sinüs, kosinüs, hareketli kapılar).
       Her bölümün çözülebilirliği otomatik testlerle doğrulanır; tamamlanan bölümler ✓ ile işaretlenir.
-    * **Sonsuz Mod:** rekor tarayıcıda saklanır; skor 3'ten sonra duvarlar çıkar (her tur simülasyonla çözülebilir doğrulanır). **İPUCU** çözüm yolunu kesik çizgiyle gösterir; ipuçlu tur puan vermez.
+    * **Sonsuz Mod:** rekor tarayıcıda saklanır; skor 3'ten sonra duvarlar çıkar (her tur simülasyonla çözülebilir doğrulanır). **İpucu** çözüm yolunu fosforlu kalem çizgisiyle gösterir; ipuçlu tur puan vermez.
     * **Günlük Bulmaca:** her gün herkese aynı, tarihten üretilen duvarlı tur; en iyi süre ve gün serisi (🔥).
-    * Her bölüm için süre ve en iyi süre kaydı, kazanınca **TEKRAR** ile rekor denemesi.
+    * Her bölüm için süre ve en iyi süre kaydı, kazanınca **Tekrar** ile rekor denemesi.
     * Top izi, son başarısız denemenin **hayalet izi**, portal nabzı ve kazanınca parçacık patlaması.
     * Ses efektleri (Web Audio, dosya indirmez) ve kalıcı sessize alma.
     * Denklem kutusunda hızlı tuşlar (x, x², ^, parantez, sin, cos, abs, √, π) — telefonda yazmayı kolaylaştırır.
@@ -37,7 +37,8 @@
       Tasarımlar tarayıcında saklanır (paylaşım yok).
     * İlk oyunda 1. bölümde kısa "Nasıl oynanır" kartı.
     * Otomatik tekrar (Auto-Restart) seçeneği.
-* **Modern UI/UX:**
+* **Arayüz:**
+    * Kareli defter teması: kâğıt zemin, tükenmez mavisi eğri, kırmızı kalemle taranmış duvarlar, fosforlu sarı portal (Kalam + Atkinson Hyperlegible yazı tipleri).
     * Genişletilebilir/Daraltılabilir sol kontrol paneli.
     * Sayısal verileri elle girerken odak kaybında otomatik sıfırlama (Self-Healing Input).
 
@@ -49,7 +50,7 @@ Projeyi yerel makinenizde çalıştırmak için:
 
 1.  **Depoyu Klonlayın:**
     ```bash
-    git clone https://github.com/M3hmeT1888/SAIPFUNCS-website.git
+    git clone https://github.com/m3hmet1888/baldikfuncs-website.git
     ```
 2.  **Bağımlılıkları Yükleyin:**
     ```bash

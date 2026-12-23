@@ -48,7 +48,7 @@ Aynı turda easter egg tamamen kaldırılır. Mobil uyum bundan sonraki ayrı i�
 
 ### Easter egg kaldırma
 `/extra` route + `extra.jsx`, ana sayfa `+` butonu, Sandbox "BANA İNANMIYOR MUSUN?" butonu ve "Asukam..." yazısı,
-`public/saipbulent.*`, README "Easter Egg" bölümü silinir.
+README "Easter Egg" bölümü silinir.
 
 ### Test
 - `customLevels`: kaydet/listele/sil, bozuk veri, storage hatası.

@@ -13,8 +13,8 @@ const DailyPage = lazy(() => import('./pages/DailyPage'));
 
 function Loading() {
   return (
-    <div className="min-h-[100dvh] bg-[#020617] flex items-center justify-center font-mono text-xs text-slate-500 tracking-[0.3em] uppercase">
-      Yükleniyor...
+    <div className="min-h-[100dvh] paper-grid flex items-center justify-center font-hand text-2xl text-pencil-soft">
+      Yükleniyor…
     </div>
   );
 }

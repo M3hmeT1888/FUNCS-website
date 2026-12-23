@@ -7,7 +7,7 @@ import { useSimulation } from '../game/useSimulation';
 import { EquationInput, GameLayout, PlayControls } from '../game/GameLayout';
 import { EditorPanel } from '../game/EditorPanel';
 import { MAX_OBSTACLES, createObstacleAt, hitTest, moveObstacle, resizeObstacle, snap } from '../game/editorGeometry';
-import { BASE_UNIT_SIZE } from '../game/render';
+import { BASE_UNIT_SIZE, COLORS } from '../game/render';
 import { MAX_ZOOM, MIN_ZOOM, pinchZoom } from '../game/view';
 import { canRedo, canUndo, checkpoint, createHistory, redo, undo } from '../game/history';
 
@@ -25,13 +25,13 @@ const toNumber = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
 
 function SliderParam({ label, short, value, min, max, onChange, onBlur }) {
   return (
-    <div className="p-4 bg-[#020617] rounded-lg border border-slate-800 relative">
-      <span className="absolute -top-2 left-3 bg-[#0f172a] px-2 text-[10px] text-blue-400 font-bold uppercase">{label}</span>
-      <div className="flex items-center gap-3 mt-3">
-        <input type="range" min={min} max={max} step="0.01" value={toNumber(value)} onChange={(e) => onChange(e.target.value)} aria-label={label} className="flex-1 h-1 bg-slate-800 accent-blue-500 cursor-pointer" />
-        <div className="flex items-center bg-[#0f172a] border border-slate-700 rounded-md overflow-hidden focus-within:border-blue-500 transition-colors">
-          <span className="text-[10px] text-slate-500 font-bold pl-2 pr-1 select-none">{short}=</span>
-          <input type="number" step="0.01" value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-label={`${label} değeri`} className="w-16 bg-transparent text-blue-400 font-bold text-xs py-1 outline-none text-center [&::-webkit-inner-spin-button]:appearance-none" />
+    <div className="note">
+      <span className="note-title">{label}</span>
+      <div className="flex items-center gap-3 mt-2">
+        <input type="range" min={min} max={max} step="0.01" value={toNumber(value)} onChange={(e) => onChange(e.target.value)} aria-label={label} className="flex-1 cursor-pointer" />
+        <div className="flex items-center bg-sheet border-2 border-pencil rounded-md overflow-hidden focus-within:border-ink">
+          <span className="font-hand font-bold text-pencil-soft pl-2 pr-1 select-none">{short} =</span>
+          <input type="number" step="0.01" value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-label={`${label} değeri`} className="w-16 bg-transparent text-ink font-hand font-bold text-lg py-0.5 outline-none text-center [&::-webkit-inner-spin-button]:appearance-none" />
         </div>
       </div>
     </div>
@@ -99,14 +99,14 @@ export default function Sandbox() {
   const sim = useSimulation({
     level,
     fn,
-    lineColor: inputMode === 'text' ? '#a855f7' : '#3b82f6',
+    lineColor: inputMode === 'text' ? COLORS.ink : COLORS.pencil,
     autoRestart,
     keyboard: !isDesign,
     editor: isDesign ? { selectedIndex, handleSize: touchMode ? 14 : 8 } : undefined,
     fitPoints: FIT_POINTS,
     onStart: () => setSandboxMsg(''),
     onWin: () => {
-      flash('win', setSandboxMsg, 'PORTALA GİRDİ!', 2000);
+      flash('win', setSandboxMsg, 'Portala girdi!', 2000);
       sim.reset();
     },
   });
@@ -176,12 +176,12 @@ export default function Sandbox() {
   const saveDesign = () => {
     const saved = saveCustomLevel(design);
     if (!saved) {
-      flash('save', setEditorStatus, { ok: false, text: 'KAYDEDİLEMEDİ: tarayıcı kaydetmeye izin vermiyor (gizli sekme veya dolu hafıza).' }, 4000);
+      flash('save', setEditorStatus, { ok: false, text: 'Kaydedilemedi: tarayıcı kaydetmeye izin vermiyor (gizli sekme ya da dolu hafıza olabilir).' }, 4000);
       return;
     }
     setDesign(saved);
     setSavedLevels(listCustomLevels());
-    flash('save', setEditorStatus, { ok: true, text: 'KAYDEDİLDİ ✓' }, 2000);
+    flash('save', setEditorStatus, { ok: true, text: 'Kaydedildi ✓' }, 2000);
   };
 
   // Kaydedilmemiş iş varsa, üzerine yazmadan önce sor.
@@ -343,34 +343,27 @@ export default function Sandbox() {
     if (!Number.isFinite(parseFloat(params[key]))) setParam(key, 0);
   };
 
-  const tabButton = (id, label, active) => (
+  const segment = (selected, onClick, label) => (
     <button
-      onClick={() => switchTab(id)}
-      className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-widest rounded transition-colors ${
-        tab === id ? active : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800'
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`flex-1 py-1.5 font-hand font-bold text-lg rounded transition-colors ${
+        selected ? 'bg-ink text-white' : 'text-pencil-soft hover:text-pencil hover:bg-ink-light'
       }`}
     >
       {label}
     </button>
   );
-
-  const modeButton = (mode, label, active) => (
-    <button
-      onClick={() => setInputMode(mode)}
-      className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-widest rounded transition-colors ${
-        inputMode === mode ? active : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800'
-      }`}
-    >
-      {label}
-    </button>
-  );
+  const tabButton = (id, label) => segment(tab === id, () => switchTab(id), label);
+  const modeButton = (mode, label) => segment(inputMode === mode, () => setInputMode(mode), label);
+  const segmentBox = 'flex gap-1 p-1 bg-sheet border-2 border-pencil rounded-md';
 
   const playPanel = (
     <>
       <div className="space-y-6">
-        <div className="flex gap-2 p-1 bg-[#020617] rounded-lg border border-slate-800">
-          {modeButton('slider', 'Sürükleme', 'bg-blue-600 text-white shadow-lg shadow-blue-500/20')}
-          {modeButton('text', 'Yazma', 'bg-purple-600 text-white shadow-lg shadow-purple-500/20')}
+        <div className={segmentBox}>
+          {modeButton('slider', 'Kaydırıcı')}
+          {modeButton('text', 'Yazarak')}
         </div>
 
         {inputMode === 'slider' ? (
@@ -380,9 +373,8 @@ export default function Sandbox() {
           </>
         ) : (
           <EquationInput value={funcText} onChange={setFuncText} placeholder="Örn: x^2 - 2x + 1" error={compiled.error}>
-            * Üs almak için <strong className="text-slate-300">^</strong> kullanabilirsin (Örn: <strong className="text-purple-300">x^2</strong>).<br />
-            * Çarpma otomatiktir (Örn: <strong className="text-purple-300">2x</strong> = 2·x).<br />
-            * Kullanılabilir: <strong className="text-purple-300">sin cos tan sqrt abs log exp pi e</strong>
+            Üs için <strong className="font-hand text-base text-ink">^</strong> kullan (<strong className="font-hand text-base text-ink">x^2</strong>). Çarpma işareti gerekmez: <strong className="font-hand text-base text-ink">2x</strong> = 2·x.<br />
+            Kullanılabilir: <strong className="font-hand text-base text-ink">sin cos tan sqrt abs log exp pi e</strong>
           </EquationInput>
         )}
       </div>
@@ -392,9 +384,9 @@ export default function Sandbox() {
 
   const sidebar = (
     <>
-      <div className="flex gap-2 p-1 bg-[#020617] rounded-lg border border-slate-800">
-        {tabButton('design', 'Tasarla', 'bg-red-600 text-white shadow-lg shadow-red-500/20')}
-        {tabButton('play', 'Dene', 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/20')}
+      <div className={segmentBox}>
+        {tabButton('design', 'Tasarla')}
+        {tabButton('play', 'Dene')}
       </div>
       {isDesign ? (
         <EditorPanel
@@ -428,13 +420,13 @@ export default function Sandbox() {
       {viewChanged && (
         <button
           onClick={resetView}
-          className="absolute bottom-3 left-3 md:bottom-6 md:left-6 px-3 py-2 md:px-4 md:py-3 text-xs md:text-base bg-[#0f172a]/80 backdrop-blur-md border border-emerald-500 text-emerald-400 rounded-lg hover:bg-emerald-600 hover:text-white transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] font-bold tracking-widest z-10 flex items-center gap-2"
+          className="btn btn-sm absolute bottom-3 left-3 md:bottom-6 md:left-6 z-10"
         >
-          <span className="text-xl leading-none">⌖</span> MERKEZE DÖN
+          <span aria-hidden="true">⌖</span> Görünümü sıfırla
         </button>
       )}
       {sandboxMsg && (
-        <div className="absolute top-14 md:top-20 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-5 py-2 md:px-8 md:py-3 rounded-full font-black animate-bounce shadow-xl shadow-purple-500/20 z-10 text-center whitespace-nowrap">
+        <div className="absolute top-14 md:top-20 left-1/2 -translate-x-1/2 note py-2 px-6 font-hand font-bold text-2xl text-ink shadow-[4px_4px_0_#262a33] z-10 whitespace-nowrap">
           {sandboxMsg}
         </div>
       )}
@@ -448,7 +440,7 @@ export default function Sandbox() {
 
   return (
     <GameLayout
-      subtitle={isDesign ? `SANDBOX · TASARLA · ${design.name}` : `SANDBOX · DENE · ${design.name}`}
+      subtitle={isDesign ? `Tasarla: ${design.name}` : `Dene: ${design.name}`}
       sidebar={sidebar}
       sim={sim}
       canvasProps={{
@@ -457,7 +449,7 @@ export default function Sandbox() {
       }}
       overlay={overlay}
       equationLabel={equationLabel}
-      equationColor={inputMode === 'slider' ? 'text-white' : 'text-purple-400'}
+      equationColor={inputMode === 'slider' ? 'text-pencil' : 'text-ink'}
     />
   );
 }

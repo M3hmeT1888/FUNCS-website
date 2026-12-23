@@ -1,5 +1,5 @@
 // Bölüm tasarımları. Yeni bölüm eklemek için bu listeye bir nesne eklemek yeterli.
-const Ex = ({ children }) => <strong className="text-purple-300">{children}</strong>;
+const Ex = ({ children }) => <strong className="font-hand text-base text-ink">{children}</strong>;
 
 export const LEVELS = [
   {
@@ -14,8 +14,8 @@ export const LEVELS = [
     placeholder: 'Örn: -0.5x',
     hint: (
       <>
-        * Topu portala ulaştırmak için doğru matematiksel denklemi yaz.<br />
-        * İpucu: Aşağı doğru bir eğim için negatif sayılar kullan (Örn: <Ex>-0.5x</Ex>).
+        Topu portala ulaştırmak için doğru matematiksel denklemi yaz.<br />
+        İpucu: Aşağı doğru bir eğim için negatif sayılar kullan (Örn: <Ex>-0.5x</Ex>).
       </>
     ),
   },
@@ -31,8 +31,8 @@ export const LEVELS = [
     placeholder: 'Örn: -x + 2',
     hint: (
       <>
-        * Doğrudan orijinden geçmeyen doğrular için + veya - eklemeleri yapman gerekebilir.<br />
-        * İpucu: <Ex>-x - 1</Ex> veya daha karmaşık bir formül deneyebilirsin.
+        Doğrudan orijinden geçmeyen doğrular için + veya - eklemeleri yapman gerekebilir.<br />
+        İpucu: <Ex>-x - 1</Ex> veya daha karmaşık bir formül deneyebilirsin.
       </>
     ),
   },
@@ -47,9 +47,9 @@ export const LEVELS = [
     // Yukarı-aşağı salınan lazer kapısı (eski kodda kare başına 0.02 → 60Hz'de 1.2 rad/sn).
     obstacles: [{ x1: -2, x2: 2, y1: -5, y2: 5, oscillate: { amplitude: 3, speed: 1.2 } }],
     placeholder: 'Örn: 0.1x^2 - x - 5',
-    startLabel: 'ATEŞLE!',
+    startLabel: 'Ateşle!',
     story:
-      '"Dikkat! Ortadaki lazer kapısı yukarı-aşağı hareket ediyor. Kapının altından geçen bir yol çiz ve kapı yukarıdayken ateşle!"',
+      '"Dikkat! Ortadaki kırmızı kapı yukarı-aşağı hareket ediyor. Kapının altından geçen bir yol çiz ve kapı yukarıdayken ateşle!"',
   },
   {
     id: 4,
@@ -63,8 +63,8 @@ export const LEVELS = [
     placeholder: 'Örn: 0.1x^2',
     hint: (
       <>
-        * Kırmızı lazer duvarına çarpmamak zorundasın! Düz bir çizgi (doğrusal fonksiyon) bu engeli aşamaz.<br />
-        * İpucu: Altından geçip yükselmek için x&apos;in karesini kullanmayı dene (Örn: <Ex>0.1x^2</Ex>).
+        Kırmızı duvara çarpmamak zorundasın! Düz bir çizgi (doğrusal fonksiyon) bu engeli aşamaz.<br />
+        İpucu: Altından geçip yükselmek için x&apos;in karesini kullanmayı dene (Örn: <Ex>0.1x^2</Ex>).
       </>
     ),
   },
@@ -83,8 +83,8 @@ export const LEVELS = [
     placeholder: 'Örn: 0.1x^2 - 3',
     hint: (
       <>
-        * Ortadaki engelin altından geçerek hedefe ulaşmalısın.<br />
-        * İpucu: Bu sefer pozitif bir parabol oluşturup, dip noktasını (Y-Keseni) hassas bir şekilde ayarlaman gerekiyor.
+        Ortadaki engelin altından geçerek hedefe ulaşmalısın.<br />
+        İpucu: Bu sefer pozitif bir parabol oluşturup, dip noktasını (Y-Keseni) hassas bir şekilde ayarlaman gerekiyor.
       </>
     ),
   },
@@ -100,8 +100,8 @@ export const LEVELS = [
     placeholder: 'Örn: abs(x)',
     hint: (
       <>
-        * Keskin bir dönüş lazım: önce aşağı in, sonra yukarı çık.<br />
-        * İpucu: Mutlak değer <Ex>abs(x)</Ex> bir V çizer. Önüne bir sayı koyarak eğimini, sonuna ekleyerek yüksekliğini ayarla.
+        Keskin bir dönüş lazım: önce aşağı in, sonra yukarı çık.<br />
+        İpucu: Mutlak değer <Ex>abs(x)</Ex> bir V çizer. Önüne bir sayı koyarak eğimini, sonuna ekleyerek yüksekliğini ayarla.
       </>
     ),
   },
@@ -120,8 +120,8 @@ export const LEVELS = [
     placeholder: 'Örn: sin(x) - x',
     hint: (
       <>
-        * Düz bir yol iki lazerden birine mutlaka çarpar. Yolun dalgalanması gerek!<br />
-        * İpucu: <Ex>sin(x)</Ex> dalga, <Ex>-0.5x</Ex> iniş verir. İkisini toplayıp dalganın boyunu ayarla.
+        Düz bir yol iki duvardan birine mutlaka çarpar. Yolun dalgalanması gerek!<br />
+        İpucu: <Ex>sin(x)</Ex> dalga, <Ex>-0.5x</Ex> iniş verir. İkisini toplayıp dalganın boyunu ayarla.
       </>
     ),
   },
@@ -141,8 +141,8 @@ export const LEVELS = [
     placeholder: 'Örn: 0.1(x-2)^2 - 4',
     hint: (
       <>
-        * Portal iki duvarın arasındaki çukurun dibinde.<br />
-        * İpucu: <Ex>a(x - h)^2 + k</Ex> parabolünün dibi (h, k) noktasındadır. Parabolü sağa kaydırmak için x yerine (x - 2) yaz.
+        Portal iki duvarın arasındaki çukurun dibinde.<br />
+        İpucu: <Ex>a(x - h)^2 + k</Ex> parabolünün dibi (h, k) noktasındadır. Parabolü sağa kaydırmak için x yerine (x - 2) yaz.
       </>
     ),
   },
@@ -162,8 +162,8 @@ export const LEVELS = [
     placeholder: 'Örn: cos(x) - x',
     hint: (
       <>
-        * Üç lazer sırayla üstten, alttan, üstten. Yol tam tepeleri ve çukurları doğru yerde yapmalı.<br />
-        * İpucu: <Ex>cos(x)</Ex> tepesini x = 0&apos;da, çukurlarını x = ±π (≈3.14) civarında yapar. Bir iniş ekle ve boyunu ayarla.
+        Üç duvar sırayla üstten, alttan, üstten. Yol tam tepeleri ve çukurları doğru yerde yapmalı.<br />
+        İpucu: <Ex>cos(x)</Ex> tepesini x = 0&apos;da, çukurlarını x = ±π (≈3.14) civarında yapar. Bir iniş ekle ve boyunu ayarla.
       </>
     ),
   },
@@ -181,7 +181,7 @@ export const LEVELS = [
       { x1: -Infinity, x2: Infinity, y1: -Infinity, y2: -5 }, // Zemin
     ],
     placeholder: 'Örn: 0.7abs(x) - 3',
-    startLabel: 'ATEŞLE!',
+    startLabel: 'Ateşle!',
     story:
       '"Son sınav: ortadaki duvarın altından geç, karşı yokuşa tırman ve hareketli kapı açılırken portala ulaş. Yol da zamanlama da senden!"',
   },
