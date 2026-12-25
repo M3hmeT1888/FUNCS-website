@@ -54,7 +54,7 @@ Projeyi yerel makinenizde çalıştırmak için:
 
 1.  **Depoyu Klonlayın:**
     ```bash
-    git clone https://github.com/m3hmet1888/baldikfuncs-website.git
+    git clone https://github.com/M3hmeT1888/FUNCS-website.git
     ```
 2.  **Bağımlılıkları Yükleyin:**
     ```bash
