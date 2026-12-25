@@ -70,7 +70,19 @@
     background: linear-gradient(transparent 55%, theme('colors.marker.DEFAULT') 55%, theme('colors.marker.DEFAULT') 92%, transparent 92%);
   }
 
+  /* Kırmızı kalemle verilen hoca notu */
+  .grade {
+    @apply inline-flex items-center justify-center font-hand font-bold text-redpen border-4 border-redpen;
+    border-radius: 48% 52% 55% 45% / 55% 48% 52% 45%;
+    transform: rotate(-9deg);
+    animation: stamp 0.35s cubic-bezier(0.2, 1.4, 0.5, 1) 0.25s both;
+  }
+
   input[type='range'] { accent-color: theme('colors.ink.DEFAULT'); }
+}
+
+@keyframes stamp {
+  from { opacity: 0; transform: rotate(6deg) scale(2.2); }
 }
 
 /* "Hareketi azalt" tercihine saygı: yanıp sönme, zıplama ve geçiş animasyonları kapanır. */

@@ -9,6 +9,7 @@ import { EditorPanel } from '../game/EditorPanel';
 import { MAX_OBSTACLES, createObstacleAt, hitTest, moveObstacle, resizeObstacle, snap } from '../game/editorGeometry';
 import { BASE_UNIT_SIZE, COLORS } from '../game/render';
 import { MAX_ZOOM, MIN_ZOOM, pinchZoom } from '../game/view';
+import { fitCurve } from '../game/curveFit';
 import { canRedo, canUndo, checkpoint, createHistory, redo, undo } from '../game/history';
 
 // Sandbox fiziği sabit (tasarım belgesi: yerçekimi/sürtünme ayarlanamaz).
@@ -78,6 +79,8 @@ export default function Sandbox() {
   const [autoRestart, setAutoRestart] = useState(false);
   const [sandboxMsg, setSandboxMsg] = useState('');
 
+  const sketchRef = useRef([]); // Çizerek modunda parmağın/farenin yolu (dünya koordinatı)
+  const [sketchTooShort, setSketchTooShort] = useState(false);
   const timeouts = useRef({});
   const dragRef = useRef(null);
   const pointers = useRef(new Map()); // Ekrandaki parmaklar (iki parmakla zoom için)
@@ -99,11 +102,12 @@ export default function Sandbox() {
   const sim = useSimulation({
     level,
     fn,
-    lineColor: inputMode === 'text' ? COLORS.ink : COLORS.pencil,
+    lineColor: inputMode === 'slider' ? COLORS.pencil : COLORS.ink,
     autoRestart,
     keyboard: !isDesign,
     editor: isDesign ? { selectedIndex, handleSize: touchMode ? 14 : 8 } : undefined,
     fitPoints: FIT_POINTS,
+    sketchRef,
     onStart: () => setSandboxMsg(''),
     onWin: () => {
       flash('win', setSandboxMsg, 'Portala girdi!', 2000);
@@ -255,12 +259,19 @@ export default function Sandbox() {
 
     // İkinci parmak: süren sürüklemeyi bırak, iki parmakla zoom'a geç.
     if (pointers.current.size === 2) {
+      sketchRef.current = [];
       dragRef.current = { kind: 'pinch', startDistance: pointerDistance(), startZoom: viewRef.current.zoom };
       return;
     }
     if (pointers.current.size > 2) return;
 
     const p = toWorld(e.clientX, e.clientY);
+    if (!isDesign && inputMode === 'draw') {
+      reset();
+      sketchRef.current = [{ x: p.x, y: p.y }];
+      dragRef.current = { kind: 'sketch' };
+      return;
+    }
     let hit = { kind: 'none' };
     if (isDesign) {
       hit = hitTest(p, sceneForHit(), unitPx(), { touch });
@@ -280,7 +291,7 @@ export default function Sandbox() {
     const drag = dragRef.current;
 
     if (!drag) {
-      if (!isDesign) { canvas.style.cursor = 'grab'; return; }
+      if (!isDesign) { canvas.style.cursor = inputMode === 'draw' ? 'crosshair' : 'grab'; return; }
       const hover = hitTest(p, sceneForHit(), unitPx());
       canvas.style.cursor =
         hover.kind === 'handle' ? CORNER_CURSOR[hover.corner] : { ball: 'grab', target: 'grab', obstacle: 'move', none: 'grab' }[hover.kind];
@@ -293,6 +304,9 @@ export default function Sandbox() {
         viewRef.current.zoom = pinchZoom(drag.startZoom, drag.startDistance, pointerDistance());
         viewRef.current.userAdjusted = true;
         setViewChanged(true);
+        break;
+      case 'sketch':
+        sketchRef.current.push({ x: p.x, y: p.y });
         break;
       case 'ball':
         canvas.style.cursor = 'grabbing';
@@ -319,6 +333,12 @@ export default function Sandbox() {
 
   const onPointerUp = (e) => {
     pointers.current.delete(e.pointerId);
+    if (dragRef.current?.kind === 'sketch') {
+      const text = fitCurve(sketchRef.current);
+      sketchRef.current = [];
+      setSketchTooShort(text == null);
+      if (text != null) setFuncText(text);
+    }
     // İki parmaktan biri kalkınca kalan parmak yeni bir sürükleme başlatmasın.
     if (dragRef.current?.kind !== 'pinch' || pointers.current.size === 0) dragRef.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -364,8 +384,16 @@ export default function Sandbox() {
         <div className={segmentBox}>
           {modeButton('slider', 'Kaydırıcı')}
           {modeButton('text', 'Yazarak')}
+          {modeButton('draw', 'Çizerek')}
         </div>
 
+        {inputMode === 'draw' && (
+          <p className="note bg-marker/40 text-sm leading-relaxed">
+            {sketchTooShort
+              ? 'Çizim çok kısa kaldı. Soldan sağa daha uzun bir yol çiz.'
+              : 'Tahtaya soldan sağa bir yol çiz. Çizdiğin yola en yakın fonksiyonu bulup aşağıya yazarım.'}
+          </p>
+        )}
         {inputMode === 'slider' ? (
           <>
             <SliderParam label="Eğim (A)" short="A" value={params.a} min={-5} max={5} onChange={(v) => setParam('a', v)} onBlur={() => healParam('a')} />

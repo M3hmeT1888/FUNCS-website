@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import HeroBackground from '../components/HeroBackground';
-import { getCompletedLevels, getHighScore, getUnlockedLevel } from '../engine/progress';
+import { getBestStars, getCompletedLevels, getHighScore, getUnlockedLevel } from '../engine/progress';
 import { LEVEL_COUNT } from '../game/levels';
 import { currentStreak, dateKey } from '../engine/daily';
 
@@ -8,6 +8,7 @@ export default function Home() {
   const navigate = useNavigate();
   const completed = getCompletedLevels().filter((id) => id <= LEVEL_COUNT).length;
   const best = getHighScore();
+  const stars = Object.values(getBestStars()).reduce((sum, n) => sum + n, 0);
   const streak = currentStreak(dateKey());
   // Kaldığı yerden devam: açık olan en son bölüm (oyun bittiyse bölüm listesi).
   const next = Math.min(getUnlockedLevel(), LEVEL_COUNT);
@@ -19,6 +20,7 @@ export default function Home() {
     { path: '/daily', title: 'Günün bulmacası', desc: 'Herkese aynı soru, her gün yenisi.', stat: streak > 0 ? `${streak} gün seri` : 'Bugün çöz' },
     { path: '/infinitemode', title: 'Sonsuz mod', desc: 'Rastgele turlar, giderek artan duvarlar.', stat: `Rekor ${best}` },
     { path: '/sandbox', title: 'Tasarla', desc: 'Kendi bölümünü kur, dene, kaydet.', stat: 'Serbest' },
+    { path: '/karne', title: 'Karne', desc: 'Notların, yıldızların ve rozetlerin.', stat: `${stars} / ${LEVEL_COUNT * 3} yıldız` },
   ];
 
   return (

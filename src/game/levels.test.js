@@ -4,6 +4,7 @@ import { stepBall, PHYSICS_STEP } from '../engine/physics';
 import { compileFunction } from '../engine/parser';
 import { defaultFitPoints, fitZoom } from './view';
 import { getViewport, screenBounds } from './render';
+import { collectStars } from './stars';
 
 // Masaüstü, dikey telefon ve yatay telefon canvas boyutları: ekran dışı = ölüm, o yüzden hepsinde denenir.
 const SIZES = [
@@ -12,13 +13,14 @@ const SIZES = [
   { width: 560, height: 390 },
 ];
 
-function play(level, text, size, launchTime = 0, seconds = 30) {
+function play(level, text, size, launchTime = 0, seconds = 30, collected = new Set()) {
   const { fn } = compileFunction(text);
   const zoom = fitZoom(size, defaultFitPoints(level), level.zoom);
   const bounds = screenBounds(getViewport(size, { zoom, pan: { x: 0, y: 0 } }));
   const ball = { ...level.start, vx: 0, vy: 0 };
   for (let i = 0; i < seconds / PHYSICS_STEP; i++) {
     const r = stepBall(ball, fn, level, { target: level.target, bounds, time: launchTime + i * PHYSICS_STEP });
+    collectStars(ball, level.stars, collected);
     if (r) return r;
   }
   return 'timeout';
@@ -68,5 +70,25 @@ describe('bölümler çözülebilir', () => {
     }
     // Düz çizgi kapıya her zaman çarpar.
     expect(times.some((t) => play(level, '-0.75x + 2.5', SIZES[0], t) === 'win')).toBe(false);
+  });
+});
+
+describe('yıldızlar', () => {
+  const solutions = { ...Object.fromEntries(Object.entries(CASES).map(([id, c]) => [id, c.solution])), 3: '0.1x^2 - 0.73x - 7.5', 10: '0.7abs(x) - 2.84' };
+  const collect = (level, text, time = 0) => {
+    const got = new Set();
+    return play(level, text, SIZES[0], time, 30, got) === 'win' ? got.size : -1;
+  };
+
+  for (const level of LEVELS) {
+    it(`${level.id}. bölümde üç yıldız da tek denemede toplanabilir`, () => {
+      expect(level.stars).toHaveLength(3);
+      const times = Array.from({ length: 29 }, (_, k) => k * 0.2);
+      expect(Math.max(...times.map((t) => collect(level, solutions[level.id], t)))).toBe(3);
+    });
+  }
+
+  it('1. bölümde ipucundaki örnek geçer ama yıldızları toplayamaz', () => {
+    expect(collect(LEVELS[0], '-0.5x')).toBe(0);
   });
 });

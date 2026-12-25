@@ -128,3 +128,51 @@ export function markTutorialSeen(storage = defaultStorage()) {
     // Kaydedilemedi.
   }
 }
+
+const STARS_KEY = 'bestStars';
+
+/** Bölüm id → toplanan en çok yıldız (0-3). */
+export function getBestStars(storage = defaultStorage()) {
+  try {
+    const raw = JSON.parse(storage?.getItem(STARS_KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const id = Number(k);
+      if (Number.isInteger(id) && id >= 1 && Number.isInteger(v) && v >= 0 && v <= 3) out[id] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function submitStars(level, stars, storage = defaultStorage()) {
+  const all = getBestStars(storage);
+  const best = Math.max(all[level] ?? 0, stars);
+  all[level] = best;
+  try {
+    storage?.setItem(STARS_KEY, JSON.stringify(all));
+  } catch {
+    // Kaydedilemedi.
+  }
+  return best;
+}
+
+const NAME_KEY = 'studentName';
+
+export function getStudentName(storage = defaultStorage()) {
+  try {
+    return (storage?.getItem(NAME_KEY) ?? '').slice(0, 40);
+  } catch {
+    return '';
+  }
+}
+
+export function setStudentName(name, storage = defaultStorage()) {
+  try {
+    storage?.setItem(NAME_KEY, name.slice(0, 40));
+  } catch {
+    // Kaydedilemedi.
+  }
+}

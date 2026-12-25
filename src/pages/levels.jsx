@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { getBestTimes, getCompletedLevels, getUnlockedLevel } from '../engine/progress';
+import { getBestStars, getBestTimes, getCompletedLevels, getUnlockedLevel } from '../engine/progress';
 import { LEVELS } from '../game/levels';
+import Stars from '../components/Stars';
 import LevelPreview from '../components/LevelPreview';
 import { sentenceCase } from '../game/text';
 
@@ -9,6 +10,7 @@ export default function Levels() {
   const unlocked = getUnlockedLevel();
   const completed = getCompletedLevels();
   const times = getBestTimes();
+  const stars = getBestStars();
 
   return (
     <div className="min-h-[100dvh] paper-grid px-4 py-6 md:px-10 md:py-10">
@@ -42,8 +44,9 @@ export default function Levels() {
                     <span className="min-w-0 flex-1 truncate text-sm">{isLocked ? 'Kilitli' : sentenceCase(level.name)}</span>
                   </span>
                   {isDone && (
-                    <span aria-hidden="true" className="absolute top-2 right-2 px-2 font-hand font-bold text-lg text-pencil marked">
-                      ✓ {times[level.id] != null ? `${times[level.id].toFixed(2)} sn` : ''}
+                    <span className="absolute top-1.5 right-1.5 px-1.5 py-1 bg-sheet/90 rounded text-right leading-none">
+                      <Stars count={stars[level.id] ?? 0} />
+                      {times[level.id] != null && <span className="block mt-1 font-hand font-bold">{times[level.id].toFixed(2)} sn</span>}
                     </span>
                   )}
                 </button>
@@ -51,7 +54,7 @@ export default function Levels() {
             );
           })}
         </ol>
-        <p className="mt-8 text-sm text-pencil-soft">Bir bölümü bitirince sıradaki açılır. Süren, en iyi derecen olarak kaydedilir.</p>
+        <p className="mt-8 text-sm text-pencil-soft">Bir bölümü bitirince sıradaki açılır. En iyi süren ve en çok yıldızın saklanır.</p>
       </div>
     </div>
   );

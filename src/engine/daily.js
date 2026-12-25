@@ -81,3 +81,9 @@ export function currentStreak(today, storage = defaultStorage()) {
   }
   return streak;
 }
+
+/** Şimdiye kadarki en uzun seri (seri bozulsa da rozet kaybolmasın). */
+export function longestStreak(storage = defaultStorage()) {
+  const results = getDailyResults(storage);
+  return Object.keys(results).reduce((best, day) => Math.max(best, currentStreak(day, storage)), 0);
+}

@@ -29,6 +29,10 @@
     * **Günlük Bulmaca:** her gün herkese aynı, tarihten üretilen duvarlı tur; en iyi süre ve gün serisi (🔥).
     * Her bölüm için süre ve en iyi süre kaydı, kazanınca **Tekrar** ile rekor denemesi.
     * Top izi, son başarısız denemenin **hayalet izi**, portal nabzı ve kazanınca parçacık patlaması.
+    * **Yıldızlar ve not:** her bölümde eğrinin geçmesi gereken 3 nokta var; bitirmek 70, her yıldız 10 puan. **Karne** sayfası notları, ortalamayı ve rozetleri gösterir.
+    * **Matematik gözlüğü:** topun (veya farenin) olduğu noktada teğeti, eğim üçgenini ve fonksiyonun türünü gösterir.
+    * **Çizerek (Tasarla > Dene):** elle çizilen yola en yakın polinomu en küçük kareler yöntemiyle bulur.
+    * Çözümü defter sayfası olarak PNG indirme.
     * Ses efektleri (Web Audio, dosya indirmez) ve kalıcı sessize alma.
     * Denklem kutusunda hızlı tuşlar (x, x², ^, parantez, sin, cos, abs, √, π) — telefonda yazmayı kolaylaştırır.
     * Ana ekrana eklenebilir (web app manifest).

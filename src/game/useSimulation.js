@@ -1,9 +1,12 @@
 // Tüm oyun modlarının ortak beyni: oyun döngüsü, fizik adımları, çizim, başlat/duraklat.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createClock, PHYSICS_STEP, stepBall } from '../engine/physics';
 import { drawScene, getViewport, screenBounds } from './render';
 import { createBurst, createTrail, stepParticles } from './effects';
 import { playSound } from './sound';
+import { analyze } from './analysis';
+import { collectStars } from './stars';
+import { isLensOn, setLensOn } from './lens';
 import { defaultFitPoints, fitView, fitZoom } from './view';
 
 /**
@@ -13,15 +16,16 @@ import { defaultFitPoints, fitView, fitZoom } from './view';
  * @param {string} options.lineColor
  * @param {boolean} options.autoRestart  Top kaybolunca otomatik tekrar başlasın mı
  * @param {object} [options.fixedBounds]  Verilirse ekran yerine bu dünya sınırları kullanılır
- * @param {() => void} [options.onWin]
+ * @param {(time:number, info:{stars:number, collected:Set<number>}) => void} [options.onWin]
  * @param {{selectedIndex:number|null}} [options.editor]  Verilirse editör görünümü çizilir
  * @param {{x:number,y:number}[]} [options.fitPoints]  Ekrana sığdırılacak noktalar (varsayılan: top, portal, engeller)
  * @param {boolean} [options.fitCenter]  Sığdırırken kamerayı noktaların ortasına al
  * @param {boolean} [options.keyboard=true]  Enter ile başlat/duraklat açık mı
  * @param {(x:number)=>number} [options.hintFn]  Verilirse ipucu eğrisi kesik çizgiyle çizilir
+ * @param {{current: {x:number,y:number}[]}} [options.sketchRef]  Oyuncunun o an eliyle çizdiği yol
  * @param {() => void} [options.onStart]  Baştan başlatılınca (devam ettirmede değil)
  */
-export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard = true, fitPoints, fitCenter = false, hintFn }) {
+export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard = true, fitPoints, fitCenter = false, hintFn, sketchRef }) {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
 
@@ -37,10 +41,19 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
   // Döngünün her karede en güncel değerleri görmesi için ref'ler.
   // Böylece denklem her değiştiğinde döngü baştan kurulmaz.
   const live = useRef({});
-  live.current = { level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard, fitPoints, fitCenter, hintFn, status };
+  const [lensOn, setLens] = useState(() => isLensOn());
+  const toggleLens = useCallback(() => {
+    setLens(!lensOn);
+    setLensOn(!lensOn);
+  }, [lensOn]);
+  const analysis = useMemo(() => (lensOn ? analyze(fn) : null), [lensOn, fn]);
+  const pointerRef = useRef(null); // Farenin ekrandaki x'i: top dururken gözlük bu noktayı inceler
+  live.current = { level, fn, lineColor, autoRestart, fixedBounds, onWin, onStart, editor, keyboard, fitPoints, fitCenter, hintFn, sketchRef, analysis, status };
 
   const elapsedRef = useRef(0); // Bu denemede oynanan süre (duraklatma hariç), saniye
+  const collectedRef = useRef(new Set()); // Bu denemede toplanan yıldızlar
   const resetBall = useCallback(() => {
+    collectedRef.current = new Set();
     ballRef.current = { ...checkpointRef.current, vx: 0, vy: 0 };
     elapsedRef.current = 0;
   }, []);
@@ -116,6 +129,12 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     const observer = new ResizeObserver(resize);
     observer.observe(container);
 
+    const onPointer = (e) => { pointerRef.current = e.clientX - canvas.getBoundingClientRect().left; };
+    const onLeave = (e) => { if (e.pointerType === 'mouse') pointerRef.current = null; };
+    canvas.addEventListener('pointermove', onPointer);
+    canvas.addEventListener('pointerdown', onPointer);
+    canvas.addEventListener('pointerleave', onLeave);
+
     const clock = createClock();
     const trail = createTrail();
     let particles = [];
@@ -152,6 +171,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             bounds,
             time,
           });
+          if (result !== 'dead' && collectStars(ballRef.current, s.level.stars, collectedRef.current)) playSound('star');
           if (result === 'win') {
             particles = reduceMotion ? [] : createBurst(targetRef.current);
             playSound('win');
@@ -161,7 +181,7 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
             trail.clear();
             live.current.status = 'idle'; // Aynı karede tekrar kazanmasın.
             setStatus('idle');
-            s.onWin?.(Math.round(elapsedRef.current * 100) / 100);
+            s.onWin?.(Math.round(elapsedRef.current * 100) / 100, { stars: collectedRef.current.size, collected: new Set(collectedRef.current) });
             break;
           }
           if (result === 'dead') {
@@ -192,6 +212,12 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
       particles = stepParticles(particles, dt);
       if (particles.length === 0) swallowed = false;
 
+      let lens;
+      if (s.analysis && !s.editor) {
+        const follow = s.status !== 'idle' || pointerRef.current == null;
+        lens = { x: follow ? ballRef.current.x : (pointerRef.current - vp.cx) / vp.unit, points: s.analysis.points };
+      }
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawScene(ctx, vp, {
         fn: s.fn,
@@ -205,6 +231,10 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
         trail: trail.points,
         ghost: ghostRef.current,
         hintFn: s.hintFn,
+        stars: s.level.stars,
+        collected: collectedRef.current,
+        lens,
+        sketch: s.sketchRef?.current,
         pulse: !reduceMotion,
         particles,
         hideBall: swallowed,
@@ -216,6 +246,9 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     return () => {
       cancelAnimationFrame(frameId);
       observer.disconnect();
+      canvas.removeEventListener('pointermove', onPointer);
+      canvas.removeEventListener('pointerdown', onPointer);
+      canvas.removeEventListener('pointerleave', onLeave);
     };
   }, [resetBall]);
 
@@ -230,6 +263,9 @@ export function useSimulation({ level, fn, lineColor, autoRestart, fixedBounds, 
     placeBall,
     placeTarget,
     toWorld,
+    lensOn,
+    toggleLens,
+    analysis,
     viewRef,
     ballRef,
     targetRef,

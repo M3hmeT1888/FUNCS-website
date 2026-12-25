@@ -83,6 +83,15 @@ export function GameLayout({ subtitle, sidebar, footer, sim, canvasProps, overla
         <canvas ref={sim.canvasRef} className="absolute inset-0 w-full h-full cursor-crosshair" {...canvasProps} />
 
         <div className="absolute top-3 right-3 md:top-6 md:right-6 flex gap-2 z-10">
+          <button
+            onClick={sim.toggleLens}
+            aria-pressed={sim.lensOn}
+            title="Matematik gözlüğü: teğeti, eğimi ve fonksiyonun türünü gösterir"
+            className={`btn btn-sm ${sim.lensOn ? 'btn-marker' : ''}`}
+          >
+            <span className="md:hidden">Eğim</span>
+            <span className="hidden md:inline">Matematik gözlüğü</span>
+          </button>
           <MuteButton />
           <button
             onClick={() => navigate('/')}
@@ -95,7 +104,8 @@ export function GameLayout({ subtitle, sidebar, footer, sim, canvasProps, overla
         {overlay}
 
         <div className="absolute bottom-3 right-3 md:bottom-8 md:right-8 max-w-[90%] text-right pointer-events-none">
-          <p className={`font-hand font-bold text-xl md:text-4xl break-all opacity-80 ${equationColor}`}>{equationLabel}</p>
+          <p className={`font-hand font-bold break-words ${equationLabel.length > 28 ? 'text-base md:text-2xl' : 'text-xl md:text-4xl'} opacity-80 ${equationColor}`}>{equationLabel}</p>
+          {sim.analysis && <p className="inline-block px-1 text-sm md:text-base text-pencil bg-paper/90" data-testid="analysis">{sim.analysis.text}</p>}
         </div>
       </main>
     </div>

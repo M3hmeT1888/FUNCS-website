@@ -1,6 +1,7 @@
 // Canvas çizimi. Fizikten ayrı tutuldu: sadece ekrana çizer, oyun durumunu değiştirmez.
 import { obstacleOffset } from '../engine/physics';
 import { cornerPoints } from './editorGeometry';
+import { formatNumber, slopeAt } from './analysis';
 
 export const BASE_UNIT_SIZE = 50;
 
@@ -277,8 +278,87 @@ function drawBall(ctx, vp, ball, viewZoom) {
   ctx.fill();
 }
 
+function drawStars(ctx, vp, stars, collected, viewZoom) {
+  const r = 13 * Math.max(viewZoom, 0.65);
+  stars.forEach((star, i) => {
+    const got = collected?.has(i);
+    const x = vp.cx + star.x * vp.unit;
+    const y = vp.cy - star.y * vp.unit;
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const angle = -Math.PI / 2 + (k * Math.PI) / 5;
+      const radius = k % 2 ? r * 0.45 : r;
+      ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+    }
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2;
+    ctx.fillStyle = got ? COLORS.marker : COLORS.paper;
+    ctx.fill();
+    ctx.setLineDash(got ? [] : [4, 3]);
+    ctx.strokeStyle = COLORS.pencil;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+}
+
+// Matematik gözlüğü: x noktasındaki teğet, eğim üçgeni (Δx = 1) ve değerler.
+function drawLens(ctx, vp, fn, x, points) {
+  const sx = (wx) => vp.cx + wx * vp.unit;
+  const sy = (wy) => vp.cy - wy * vp.unit;
+  ctx.save();
+  for (const p of points) {
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 5, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.paper; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.ink; ctx.stroke();
+  }
+  const y = fn(x);
+  const m = slopeAt(fn, x);
+  if (Number.isFinite(y) && Number.isFinite(m)) {
+    // Teğetin ekrandaki boyu eğimden bağımsız olsun.
+    const half = 90 / Math.hypot(1, m) / vp.unit;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = COLORS.red;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(sx(x - half), sy(y - m * half)); ctx.lineTo(sx(x + half), sy(y + m * half)); ctx.stroke();
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(sx(x), sy(y)); ctx.lineTo(sx(x + 1), sy(y)); ctx.lineTo(sx(x + 1), sy(y + m)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const lines = [`x = ${formatNumber(x)}`, `y = ${formatNumber(y)}`, `eğim = ${formatNumber(m)}`];
+    const w = 112;
+    const h = 66;
+    const left = Math.min(Math.max(sx(x) + 24, 8), vp.width - w - 8);
+    // Üst köşedeki butonların altında kalsın.
+    const top = Math.min(Math.max(sy(y) - h - 34, 72), vp.height - h - 8);
+    ctx.fillStyle = COLORS.paper;
+    ctx.strokeStyle = COLORS.red;
+    ctx.lineWidth = 2;
+    ctx.fillRect(left, top, w, h);
+    ctx.strokeRect(left, top, w, h);
+    ctx.fillStyle = COLORS.pencil;
+    ctx.font = '700 15px Kalam, cursive';
+    lines.forEach((line, i) => ctx.fillText(line, left + 10, top + 21 + i * 19));
+  }
+  ctx.restore();
+}
+
+// Elle çizilen yol (henüz denkleme çevrilmemiş).
+function drawSketch(ctx, vp, points) {
+  ctx.save();
+  ctx.strokeStyle = COLORS.pencilSoft;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (const p of points) ctx.lineTo(vp.cx + p.x * vp.unit, vp.cy - p.y * vp.unit);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** editor: { selectedIndex } verilirse duvarlar sabit, salınım aralığı ve seçim tutamaçları çizilir. */
-export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn, labels = true, pulse = true }) {
+export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoom, time, editor, trail, ghost, particles, hideBall, hintFn, stars, collected, lens, sketch, labels = true, pulse = true }) {
   ctx.clearRect(0, 0, vp.width, vp.height);
   drawGrid(ctx, vp, labels);
   drawObstacles(ctx, vp, obstacles, time, editor);
@@ -286,8 +366,11 @@ export function drawScene(ctx, vp, { fn, lineColor, ball, target, obstacles, zoo
   drawPortal(ctx, vp, target, zoom, time, pulse);
   if (hintFn) drawHint(ctx, vp, hintFn);
   drawFunction(ctx, vp, fn, lineColor);
+  if (sketch?.length > 1) drawSketch(ctx, vp, sketch);
+  if (stars) drawStars(ctx, vp, stars, collected, zoom);
   drawGhost(ctx, vp, ghost);
   drawTrail(ctx, vp, trail, zoom);
   if (!hideBall) drawBall(ctx, vp, ball, zoom);
+  if (lens) drawLens(ctx, vp, fn, lens.x, lens.points);
   drawParticles(ctx, vp, particles, zoom);
 }

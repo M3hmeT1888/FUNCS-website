@@ -51,6 +51,7 @@ function tone(ac, { from, to = from, start = 0, duration = 0.15, type = 'sine', 
 
 const SOUNDS = {
   start: (ac) => tone(ac, { from: 300, to: 600, duration: 0.12, type: 'triangle', volume: 0.12 }),
+  star: (ac) => tone(ac, { from: 880, to: 1320, duration: 0.14, type: 'triangle', volume: 0.12 }),
   dead: (ac) => tone(ac, { from: 220, to: 60, duration: 0.3, type: 'sawtooth', volume: 0.08 }),
   win: (ac) => [523, 659, 784, 1047].forEach((f, i) => tone(ac, { from: f, start: i * 0.08, duration: 0.25, type: 'triangle', volume: 0.12 })),
 };

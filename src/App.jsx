@@ -11,6 +11,8 @@ const InfiniteMode = lazy(() => import('./pages/infinitemode'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
 const DailyPage = lazy(() => import('./pages/DailyPage'));
 
+const KarnePage = lazy(() => import('./pages/KarnePage'));
+
 function Loading() {
   return (
     <div className="min-h-[100dvh] paper-grid flex items-center justify-center font-hand text-2xl text-pencil-soft">
@@ -28,6 +30,7 @@ export default function App() {
         <Route path="/sandbox" element={<Sandbox />} />
         <Route path="/infinitemode" element={<InfiniteMode />} />
         <Route path="/daily" element={<DailyPage />} />
+        <Route path="/karne" element={<KarnePage />} />
         {LEVELS.map((level) => (
           // key: bölümler arası geçişte sayfa sıfırdan kurulsun (denklem, top, kazanma durumu).
           <Route key={level.id} path={`/lvl${level.id}`} element={<LevelPage key={level.id} level={level} />} />
